@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, PHPStan, style, tests on SQLite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, pdo_mysql, mbstring, gd
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: PHP syntax
+        run: find src config bootstrap database tests public -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - run: composer stan
+      - run: composer cs
+      - run: vendor/bin/phpunit
+
+  api-mysql:
+    name: API tests on MySQL 8.4
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: kitaplus_test
+          MYSQL_USER: kitaplus
+          MYSQL_PASSWORD: ci-only-password
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: api
+    env:
+      TEST_DB_DRIVER: mysql
+      TEST_DB_HOST: 127.0.0.1
+      TEST_DB_PORT: 3306
+      TEST_DB_NAME: kitaplus_test
+      TEST_DB_USER: kitaplus
+      TEST_DB_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, pdo_mysql, mbstring, gd
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit --testsuite integration
+
+  web:
+    name: Web (types, lint, build, Playwright + axe)
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_DEMO_MODE: "true"
+      E2E_DEMO_PASSWORD: KitaPlus-Demo!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, mbstring, gd
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start API with fresh demo data
+        working-directory: api
+        run: |
+          composer install --no-interaction --no-progress --no-dev
+          private_password="$(openssl rand -hex 16)"
+          echo "::add-mask::$private_password"
+          echo "E2E_PRIVATE_PASSWORD=$private_password" >> "$GITHUB_ENV"
+          cat > .env <<ENV
+          APP_ENV=local
+          APP_SECRET=$(openssl rand -hex 32)
+          DB_DRIVER=sqlite
+          DB_PATH=storage/kitaplus.sqlite
+          COOKIE_SECURE=false
+          LOG_ENABLED=false
+          RATE_LIMIT_ENABLED=false
+          DEMO_MODE=true
+          DEMO_PASSWORD=$E2E_DEMO_PASSWORD
+          ADMIN_SEED_PASSWORD=$private_password
+          ENV
+          php bin/console migrate
+          php bin/console seed > /dev/null
+          php -S 127.0.0.1:8640 -t public public/router.php > /tmp/api.log 2>&1 &
+      - name: Install, type-check, lint
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+      - name: Production build (demo mode)
+        working-directory: frontend
+        run: npm run build
+      - name: Start web
+        working-directory: frontend
+        run: |
+          npm run start > /tmp/web.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3640/login && exit 0; sleep 1; done; exit 1
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Playwright (roles, access control, journey, axe)
+        working-directory: frontend
+        run: npx playwright test --project=desktop
+      - if: failure()
+        run: tail -n 100 /tmp/api.log /tmp/web.log
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t kitaplus-api ./api
+      - run: docker build --build-arg NEXT_PUBLIC_DEMO_MODE=true -t kitaplus-web ./frontend
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
