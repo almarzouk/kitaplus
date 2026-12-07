@@ -1,0 +1,160 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* KitaPlus: warmes Papier, tiefes Blau als Markenfarbe, Sonnengelb und Koralle als Akzente. */
+:root {
+  --background: #f8f6f2;
+  --foreground: #1d2233;
+  --card: #ffffff;
+  --card-foreground: #1d2233;
+  --popover: #ffffff;
+  --popover-foreground: #1d2233;
+  --primary: #3653a3;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e8edfa;
+  --secondary: #f1eee8;
+  --secondary-foreground: #1d2233;
+  --muted: #f1eee8;
+  --muted-foreground: #5b6072;
+  --accent: #efece5;
+  --accent-foreground: #1d2233;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fdecea;
+  --warning: #8a5300;
+  --warning-soft: #fff3db;
+  --success: #12704a;
+  --success-soft: #e3f5ec;
+  --info: #1d5fb8;
+  --info-soft: #e6effa;
+  --promo: #b4471f;
+  --promo-soft: #fdeee6;
+  --border: #e6e1d8;
+  --input: #d8d2c6;
+  --ring: #3653a3;
+  --radius: 0.625rem;
+  --sidebar: #1c2240;
+  --sidebar-foreground: #ccd2e6;
+  --sidebar-muted: #8d95b5;
+  --sidebar-active: #2c3563;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-promo: var(--promo);
+  --color-promo-soft: var(--promo-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+
+  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --shadow-card: 0 1px 2px rgb(15 35 33 / 0.04), 0 4px 14px rgb(15 35 33 / 0.05);
+  --shadow-pop: 0 4px 12px rgb(15 35 33 / 0.08), 0 12px 32px rgb(15 35 33 / 0.12);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--foreground);
+  }
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+/* Höhe des Demo-Hinweises, damit klebende Kopfzeilen darunter beginnen */
+:root {
+  --banner-h: 0px;
+}
+:root:has([data-demo-banner]) {
+  --banner-h: 1.75rem;
+}

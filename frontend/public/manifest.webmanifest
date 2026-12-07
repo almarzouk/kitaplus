@@ -1,0 +1,11 @@
+{
+  "name": "KitaPlus",
+  "short_name": "KitaPlus",
+  "description": "Kita-Verwaltung und Eltern-App",
+  "start_url": "/eltern",
+  "display": "standalone",
+  "background_color": "#f8f6f2",
+  "theme_color": "#3653a3",
+  "lang": "de",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
