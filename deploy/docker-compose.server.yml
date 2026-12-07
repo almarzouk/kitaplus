@@ -1,0 +1,10 @@
+# Server override: no published ports, the web container joins the shared reverse-proxy network.
+# docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d --build
+services:
+  kitaplus-web:
+    ports: !reset []
+    networks: [default, edge]
+
+networks:
+  edge:
+    external: true

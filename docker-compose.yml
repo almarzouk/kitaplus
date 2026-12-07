@@ -1,0 +1,49 @@
+# KitaPlus: API (FrankenPHP + SQLite), Scheduler and Web (Next.js standalone).
+# Usage: cp api/.env.example api/.env (fill in the values), then `docker compose up -d --build`.
+name: kitaplus
+
+services:
+  kitaplus-api:
+    build: ./api
+    env_file: api/.env
+    environment:
+      DB_DRIVER: sqlite
+      DB_PATH: /app/storage/kitaplus.sqlite
+    volumes:
+      - kitaplus-storage:/app/storage
+    restart: unless-stopped
+    mem_limit: 192m
+
+  kitaplus-scheduler:
+    build: ./api
+    env_file: api/.env
+    environment:
+      DB_DRIVER: sqlite
+      DB_PATH: /app/storage/kitaplus.sqlite
+    volumes:
+      - kitaplus-storage:/app/storage
+    command: ["php", "bin/console", "schedule"]
+    healthcheck:
+      disable: true
+    depends_on:
+      kitaplus-api:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 96m
+
+  kitaplus-web:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://kitaplus-api:8080
+        NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-true}
+    depends_on:
+      kitaplus-api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3640:3000"
+    restart: unless-stopped
+    mem_limit: 192m
+
+volumes:
+  kitaplus-storage:
