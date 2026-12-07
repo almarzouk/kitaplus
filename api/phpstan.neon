@@ -1,0 +1,9 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - bootstrap
+        - config
+        - public
+    tmpDir: storage/.phpstan
+    treatPhpDocTypesAsCertain: false

@@ -1,0 +1,16 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use KitaPlus\Console\Kernel;
+use KitaPlus\Support\Config;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+date_default_timezone_set('UTC');
+
+$config = Config::fromEnvironment(__DIR__ . '/../.env');
+$container = (require __DIR__ . '/../bootstrap/container.php')($config);
+
+exit((new Kernel($container))->run(array_slice($argv, 1)));
