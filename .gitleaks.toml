@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixed fake values used only by the test suite"
+paths = ['''^api/tests/''']

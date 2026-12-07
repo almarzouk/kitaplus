@@ -1,0 +1,31 @@
+# Dependencies and builds
+api/vendor/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# Local configuration and data
+.env
+.env.*
+!.env.example
+api/storage/*
+!api/storage/.gitkeep
+*.sqlite
+*.sqlite-*
+.phpunit.cache/
+.php-cs-fixer.cache
+
+# Test output
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/.auth/
+
+# Private notes (never published)
+privat/
+docs/NEXT.md
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
