@@ -48,6 +48,15 @@ final class AuthTest extends IntegrationTestCase
         $this->login('erzieher');
     }
 
+    public function testBehindATrustedProxyTheForwardedClientIpIsLogged(): void
+    {
+        $this->configOverrides = ['TRUSTED_PROXIES' => '203.0.113.0/24'];
+        $this->boot();
+        $this->post('/auth/login', ['email' => 'leitung@kitaplus.example', 'password' => self::PASSWORD], ['X-Forwarded-For' => '198.51.100.7']);
+        $ip = $this->db->value("SELECT ip FROM audit_events WHERE action = 'auth.login' ORDER BY id DESC LIMIT 1");
+        self::assertSame('198.51.100.0', $ip);
+    }
+
     public function testLoginIsRateLimitedPerIp(): void
     {
         $this->configOverrides = ['RATE_LIMIT_ENABLED' => 'true'];

@@ -11,11 +11,12 @@ test.describe("öffentliche Seiten", () => {
     });
   }
 
-  test("keine externen Ressourcen (keine Fonts, kein Tracking)", async ({ page }) => {
+  test("keine externen Ressourcen (keine Fonts, kein Tracking)", async ({ page, baseURL }) => {
+    const own = new URL(baseURL!).host;
     const external: string[] = [];
     page.on("request", (r) => {
       const url = new URL(r.url());
-      if (!["localhost", "127.0.0.1"].includes(url.hostname) && url.protocol.startsWith("http")) external.push(r.url());
+      if (url.protocol.startsWith("http") && url.host !== own) external.push(r.url());
     });
     await page.goto("/");
     await page.waitForLoadState("networkidle");

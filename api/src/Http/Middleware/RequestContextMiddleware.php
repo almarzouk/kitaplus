@@ -16,7 +16,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 final class RequestContextMiddleware implements MiddlewareInterface
 {
-    public function __construct(private readonly Logger $logger, private readonly ClientIp $clientIp = new ClientIp()) {}
+    public function __construct(private readonly Logger $logger, private readonly ClientIp $clientIp) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
