@@ -4,8 +4,8 @@
   "description": "Kita-Verwaltung und Eltern-App",
   "start_url": "/eltern",
   "display": "standalone",
-  "background_color": "#f8f6f2",
-  "theme_color": "#3653a3",
+  "background_color": "#eef3ff",
+  "theme_color": "#9ab6ff",
   "lang": "de",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

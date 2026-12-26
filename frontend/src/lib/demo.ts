@@ -1,12 +1,11 @@
-import { Baby, Building2, Calculator, Crown, HeartHandshake, UsersRound } from "lucide-react";
-
 export const DEMO_PASSWORD = "KitaPlus-Demo!";
 
+/** Demo-Konten in der Reihenfolge, in der die Bauklötze auf Startseite und Anmeldung stehen. */
 export const DEMO_ACCOUNTS = [
-  { email: "demo-leitung@kitaplus.example", de: "Kita-Leitung", en: "Kita manager", hintDe: "Kita Sonnenblume, Köln", hintEn: "Kita Sonnenblume, Cologne", icon: Building2, color: "bg-primary-soft text-primary" },
-  { email: "demo-erzieher@kitaplus.example", de: "Erzieherin", en: "Educator", hintDe: "Gruppe Mäuse, Tablet-Ansicht", hintEn: "Mice group, tablet view", icon: Baby, color: "bg-amber-100 text-amber-900" },
-  { email: "demo-eltern@kitaplus.example", de: "Eltern", en: "Parents", hintDe: "Eltern-App mit zwei Kindern", hintEn: "Parent app with two children", icon: HeartHandshake, color: "bg-rose-100 text-rose-900" },
-  { email: "demo-verwaltung@kitaplus.example", de: "Verwaltung", en: "Administration", hintDe: "Beiträge, SEPA, Verträge", hintEn: "Fees, SEPA, contracts", icon: Calculator, color: "bg-emerald-100 text-emerald-900" },
-  { email: "demo-traeger@kitaplus.example", de: "Träger-Admin", en: "Provider admin", hintDe: "Drei Kitas, Berichte, Benutzer", hintEn: "Three Kitas, reports, users", icon: UsersRound, color: "bg-sky-100 text-sky-900" },
-  { email: "demo-superadmin@kitaplus.example", de: "Plattform-Admin", en: "Platform admin", hintDe: "Träger und Konten der Plattform", hintEn: "Providers and accounts", icon: Crown, color: "bg-violet-100 text-violet-900" },
+  { email: "demo-leitung@kitaplus.example", de: "Kita-Leitung", en: "Kita manager", hintDe: "Der Tag im Haus, Lücken, Warteliste", hintEn: "The day, gaps, waiting list", shape: "gate", fill: "#3552c4", ink: "#ffffff" },
+  { email: "demo-erzieher@kitaplus.example", de: "Erzieherin", en: "Educator", hintDe: "Einchecken in der Gruppe Mäuse", hintEn: "Check-in for the Mäuse group", shape: "arch", fill: "#ffc72c", ink: "#151a3a" },
+  { email: "demo-eltern@kitaplus.example", de: "Eltern", en: "Parents", hintDe: "Der Tag von Lotta und Jakob", hintEn: "The day of Lotta and Jakob", shape: "twin", fill: "#ffa98c", ink: "#151a3a" },
+  { email: "demo-verwaltung@kitaplus.example", de: "Verwaltung", en: "Administration", hintDe: "Beiträge, Lastschrift, Verträge", hintEn: "Fees, direct debit, contracts", shape: "gable", fill: "#ffffff", ink: "#151a3a" },
+  { email: "demo-traeger@kitaplus.example", de: "Träger-Admin", en: "Provider admin", hintDe: "Drei Kitas nebeneinander", hintEn: "Three Kitas side by side", shape: "quarter", fill: "#0b6a58", ink: "#ffffff" },
+  { email: "demo-superadmin@kitaplus.example", de: "Plattform-Admin", en: "Platform admin", hintDe: "Alle Träger und Konten", hintEn: "All providers and accounts", shape: "steps", fill: "#151a3a", ink: "#ffffff" },
 ] as const;

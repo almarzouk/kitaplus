@@ -22,21 +22,21 @@ export function PageHeader({
   meta?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="page-head flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {back && (
           <Link
             href={back.href}
-            className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-ink hover:underline"
           >
             <ChevronLeft className="size-4" aria-hidden /> {back.label}
           </Link>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-balance text-ink sm:text-[34px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-1.5 max-w-2xl text-[15px] font-medium text-sky-ink">
             {description}
           </p>
         )}
@@ -69,14 +69,14 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-2xl border bg-card shadow-[var(--shadow-card)]",
+        "rounded-2xl bg-card shadow-[var(--shadow-card)]",
         className,
       )}
     >
       {(title || actions) && (
-        <header className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+        <header className="flex flex-col gap-3 px-5 pt-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            {title && <h2 className="font-semibold">{title}</h2>}
+            {title && <h2 className="text-lg leading-snug font-bold tracking-tight">{title}</h2>}
             {description && (
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {description}
@@ -123,7 +123,7 @@ export function StatusBadge({
   const s = map[value] ?? { de: value, en: value, tone: "neutral" as Tone };
   return (
     <Badge className={cn(toneClass[s.tone], className)}>
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      <span className="h-2.5 w-2 rounded-[4px_4px_1px_1px] bg-current" aria-hidden />
       {s[locale]}
     </Badge>
   );
@@ -179,13 +179,13 @@ export function Stat({
   href?: string;
 }) {
   const body = (
-    <div className="flex h-full flex-col rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-primary/30">
+    <div className="flex h-full flex-col rounded-2xl bg-card p-5 shadow-[var(--shadow-card)] transition-colors">
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>{label}</span>
         {Icon && (
           <span
             className={cn(
-              "grid size-8 place-items-center rounded-lg",
+              "grid size-9 place-items-center rounded-[18px_18px_7px_7px]",
               tone ? toneClass[tone] : "bg-muted",
             )}
           >
@@ -193,14 +193,14 @@ export function Stat({
           </span>
         )}
       </div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight tabular">
+      <div className="mt-1 text-3xl font-extrabold tracking-tight tabular">
         {value}
       </div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
     </div>
   );
   return href ? (
-    <Link href={href} className="block rounded-2xl">
+    <Link href={href} className="block rounded-2xl transition-transform hover:-translate-y-0.5">
       {body}
     </Link>
   ) : (
@@ -273,7 +273,7 @@ export function ProgressBar({
         : "bg-primary";
   return (
     <div
-      className="h-2 w-full overflow-hidden rounded-full bg-muted"
+      className="h-2.5 w-full overflow-hidden rounded-[5px] bg-muted"
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
@@ -281,7 +281,7 @@ export function ProgressBar({
       aria-label={label}
     >
       <div
-        className={cn("h-full rounded-full transition-all", color)}
+        className={cn("h-full rounded-[5px] transition-all", color)}
         style={{ width: `${pct}%` }}
       />
     </div>

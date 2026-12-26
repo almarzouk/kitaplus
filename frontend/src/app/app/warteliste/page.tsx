@@ -67,7 +67,7 @@ function List({ status }: { status: string }) {
               primary: true,
               cell: (r) => (
                 <span>
-                  {r.rank && <span className="mr-2 inline-grid size-6 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">{r.rank}</span>}
+                  {r.rank && <span className="mr-2 inline-grid h-7 w-6 place-items-center rounded-[12px_12px_4px_4px] bg-sun text-xs font-extrabold text-ink">{r.rank}</span>}
                   {r.child_first_name} {r.child_last_name}
                 </span>
               ),

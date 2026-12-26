@@ -14,6 +14,7 @@ Weitere Ansichten: [Anwesenheit (Tablet-Ansicht für Erzieher)](docs/screenshots
 
 | Bereich | Inhalt |
 | --- | --- |
+| Startseiten | Jede Rolle startet mit einem Bild aus den laufenden Daten: Kinder und Fachkräfte je Stunde für Leitung und Träger, der Gruppentag für Erzieher, Beiträge je Monat für die Verwaltung, der Tag der eigenen Kinder für Eltern. Filter stehen in der Adresse, jedes Diagramm gibt es auch als Tabelle |
 | Tagesgeschäft | Ein- und Auschecken mit Abholberechtigung, Krankmeldungen der Eltern, Gruppen, Kinderakten mit Kontakten, Gesundheit (Masernschutz, Allergien) und Entwicklungsdokumentation |
 | Kommunikation | Nachrichten zwischen Eltern und Team, Mitteilungen mit Lesebestätigung, Termine mit iCal-Export, Einverständnisse (Fotos, Ausflüge) mit Erinnerungen |
 | Verpflegung | Wochenspeiseplan mit Allergenkennzeichnung, Essensbestellung durch Eltern mit Bestellschluss, Küchenliste, Essensgeld je Kind |
@@ -42,7 +43,7 @@ Die Berechtigungen sind im Backend als Rechte je Rolle hinterlegt (`api/src/Auth
 | Teil | Technik |
 | --- | --- |
 | API | PHP 8.4, Slim 4, PHP-DI, PDO (SQLite oder MySQL 8.4), eigene Migrationen, OpenAPI 3.1 ([`docs/openapi.json`](docs/openapi.json)) |
-| Web | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query, selbst gehostete Schrift (Nunito) |
+| Web | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query, selbst gehostete Schrift (Figtree) |
 | Sicherheit | httpOnly-Cookies (Access- und Refresh-Token mit Rotation), CSRF-Token, Argon2id, Rate-Limits, Idempotency-Keys für Zahlungsläufe, Fehler nach RFC 9457 |
 | Qualität | PHPUnit (Unit- und Integrationstests auf SQLite und MySQL), PHPStan, PHP-CS-Fixer, ESLint, Playwright mit axe-core (WCAG 2.1 AA), Gitleaks |
 | Betrieb | Docker (FrankenPHP, Next.js standalone), Scheduler-Container für Hintergrundaufgaben und den nächtlichen Demo-Reset, SQLite-Backup per `VACUUM INTO` |

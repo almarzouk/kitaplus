@@ -55,7 +55,7 @@ export function Field({
 }
 
 export const selectClass =
-  "flex h-10 w-full rounded-xl border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+  "flex h-11 w-full rounded-xl border-[1.5px] border-input bg-card px-3 text-sm transition-colors hover:border-primary disabled:opacity-50";
 
 export function errorMessage(e: unknown) {
   if (e instanceof ApiError) {

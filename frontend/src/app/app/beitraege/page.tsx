@@ -204,7 +204,7 @@ function Returns() {
       {(rows) => (
         <ul className="space-y-3">
           {rows.map((r) => (
-            <li key={r.id} className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]">
+            <li key={r.id} className="rounded-2xl bg-card p-4 shadow-[var(--shadow-card)]">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-bold">
@@ -307,7 +307,7 @@ function Tables() {
           <Panel title={d.name} description={`${t("Gültig ab", "Valid from")} ${fmtDate(d.valid_from)} · ${t("Geschwisterermäßigung", "Sibling discount")} ${d.sibling_discount_percent} % · ${t("Essen", "Meal")} ${money(d.meal_price_cents)}`} bodyClassName="overflow-x-auto p-0">
             <table className="w-full text-sm">
               <caption className="sr-only">{t("Monatsbeiträge nach Einkommen, Stunden und Alter", "Monthly fees by income, hours and age")}</caption>
-              <thead className="bg-muted/50 text-xs text-muted-foreground">
+              <thead className="bg-muted text-[13px] text-sky-ink">
                 <tr>
                   <th scope="col" className="px-4 py-2 text-left font-medium">
                     {t("Einkommensstufe", "Income bracket")}

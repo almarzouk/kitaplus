@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Field, SubmitButton, selectClass, useAction } from "@/components/app/form";
 import { EmptyState, ErrorState, LoadingState, QueryView } from "@/components/app/states";
+import { PageHeader } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -32,11 +33,11 @@ export function ThreadList({ base, box }: { base: string; box: string }) {
   return (
     <QueryView query={q} empty={<EmptyState title={box === "sent" ? t("Noch nichts gesendet", "Nothing sent yet") : t("Keine Nachrichten", "No messages")} />}>
       {(threads) => (
-        <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)]">
+        <ul className="divide-y overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-card)]">
           {threads.map((m) => (
             <li key={m.id}>
               <Link href={`${base}/${m.id}`} className={cn("flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-accent/50", m.unread > 0 && "bg-primary-soft/40")}>
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-bold text-muted-foreground" aria-hidden>
+                <span className="grid h-11 w-10 shrink-0 place-items-center rounded-[20px_20px_7px_7px] bg-secondary text-sm font-bold text-ink" aria-hidden>
                   {initials(m.sender)}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -51,7 +52,7 @@ export function ThreadList({ base, box }: { base: string; box: string }) {
                   </span>
                 </span>
                 {m.unread > 0 && (
-                  <span className="mt-1 grid min-w-5 place-items-center rounded-full bg-promo px-1.5 text-[11px] font-bold text-white tabular">
+                  <span className="mt-1 grid min-w-5 place-items-center rounded-md bg-destructive px-1.5 text-[11px] font-bold text-white tabular">
                     <span className="sr-only">{t("ungelesen", "unread")}: </span>
                     {m.unread}
                   </span>
@@ -94,21 +95,18 @@ export function ThreadView({ id, back }: { id: number; back: string }) {
   const th = q.data;
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href={back} className="text-sm text-muted-foreground hover:text-foreground">
-        ← {t("Alle Nachrichten", "All messages")}
-      </Link>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight">{th.subject}</h1>
-      <p className="text-sm text-muted-foreground">
-        {th.child && `${th.child.name} · `}
-        {th.participants.map((p) => p.name).join(", ")}
-      </p>
-      <ol className="mt-6 space-y-4">
+      <PageHeader
+        back={{ href: back, label: t("Alle Nachrichten", "All messages") }}
+        title={th.subject}
+        description={`${th.child ? `${th.child.name}: ` : ""}${th.participants.map((p) => p.name).join(", ")}`}
+      />
+      <ol className="relative space-y-3">
         {th.messages.map((m) => (
           <li key={m.id} className={cn("flex", m.is_mine ? "justify-end" : "justify-start")}>
-            <div className={cn("max-w-[85%] rounded-2xl px-4 py-3 shadow-sm", m.is_mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border bg-card")}>
-              <p className={cn("text-xs font-semibold", m.is_mine ? "text-primary-foreground/80" : "text-primary")}>{m.is_mine ? t("Ich", "Me") : m.sender}</p>
+            <div className={cn("max-w-[85%] rounded-2xl px-4 py-3", m.is_mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-card shadow-[var(--shadow-card)]")}>
+              <p className={cn("text-[13px] font-bold", m.is_mine ? "text-primary-foreground" : "text-sky-ink")}>{m.is_mine ? t("Ich", "Me") : m.sender}</p>
               <p className="mt-1 whitespace-pre-line">{m.body}</p>
-              <p className={cn("mt-1.5 flex items-center gap-1 text-[11px]", m.is_mine ? "text-primary-foreground/75" : "text-muted-foreground")}>
+              <p className={cn("mt-1.5 flex items-center gap-1 text-[12px]", m.is_mine ? "text-primary-foreground" : "text-muted-foreground")}>
                 {fmtDateTime(m.created_at)}
                 {m.read_by && m.read_by.some((r) => r.read_at) && (
                   <span className="inline-flex items-center gap-0.5" title={m.read_by.filter((r) => r.read_at).map((r) => `${r.name} ${fmtDateTime(r.read_at)}`).join("\n")}>
@@ -121,7 +119,7 @@ export function ThreadView({ id, back }: { id: number; back: string }) {
         ))}
       </ol>
       <form
-        className="sticky bottom-0 mt-6 flex items-end gap-2 border-t bg-background/95 py-4 backdrop-blur"
+        className="sticky bottom-0 mt-6 flex items-end gap-2 bg-background py-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (body.trim()) reply.mutate(body.trim());

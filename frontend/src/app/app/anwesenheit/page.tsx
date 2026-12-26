@@ -4,54 +4,33 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, LogIn, LogOut, MoreHorizontal, Search, UserX } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
-import { GroupDot } from "@/components/app/kita";
-import type { Group } from "@/lib/types";
+import type { EventItem, Group, GroupToday } from "@/lib/types";
 import { SubmitButton, useAction } from "@/components/app/form";
-import { PageHeader, StatusBadge } from "@/components/app/page";
+import { StatusBadge } from "@/components/app/page";
 import { EmptyState, LoadingState, QueryView } from "@/components/app/states";
+import { dayChildren, GroupTabs, WhoIsWhere } from "@/components/dashboard/group";
+import { Freshness, useBerlinHour, useBoard, useDates } from "@/components/dashboard/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { GroupDay } from "@/components/world/group-day";
+import { DAY_FROM, DAY_TO } from "@/components/world/shapes";
+import { SkyStage } from "@/components/world/sky";
 import { api } from "@/lib/api";
-import { fmtTime, initials } from "@/lib/format";
-import { useT } from "@/lib/i18n";
+import { fmtTime, initials, todayIso } from "@/lib/format";
+import { useLocale, useT } from "@/lib/i18n";
 import { ATTENDANCE_STATE } from "@/lib/labels";
+import { closedReason, openDay, shiftDay } from "@/lib/opening";
 import { useApi } from "@/lib/query";
 import { cn } from "@/lib/utils";
 
-interface Pickup {
-  type: "guardian" | "pickup_person";
-  id: number;
-  name: string;
-  relation: string | null;
-}
-
-interface Row {
-  id: number;
-  first_name: string;
-  last_name: string;
-  birth_date: string;
-  state: string;
-  check_in_at: string | null;
-  check_out_at: string | null;
-  absence: { reason: string; note: string | null } | null;
-  allergies: string | null;
-  instructions: string | null;
-  authorized_pickups: Pickup[];
-}
-
-interface Today {
-  group: { id: number; name: string; color: string };
-  day: string;
-  counts: { expected: number; present: number; picked_up: number; absent: number };
-  children: Row[];
-}
+type Row = GroupToday["children"][number];
 
 const avatarTone: Record<string, string> = {
-  present: "bg-success-soft text-success ring-success/30",
-  picked_up: "bg-info-soft text-info ring-info/30",
-  expected: "bg-muted text-muted-foreground ring-border",
+  present: "bg-sun text-ink",
+  picked_up: "bg-secondary text-ink",
+  expected: "bg-white text-ink shadow-[inset_0_0_0_1.5px_var(--input)]",
 };
 
 function Attendance() {
@@ -62,7 +41,24 @@ function Attendance() {
   const qc = useQueryClient();
   const groups = useApi<Group[]>("/groups");
   const groupId = Number(sp.get("gruppe")) || groups.data?.[0]?.id || null;
-  const today = useApi<Today>(groupId ? "/attendance/today" : null, { group_id: groupId ?? undefined }, { refetchInterval: 30_000 });
+  const today = useApi<GroupToday>(groupId ? "/attendance/today" : null, { group_id: groupId ?? undefined }, { refetchInterval: 30_000 });
+  const { locale } = useLocale();
+  const dates = useDates();
+  const nowHour = useBerlinHour();
+  const [hourPick, setHour] = useState<number | null>(null);
+  const group = groups.data?.find((g) => g.id === groupId);
+  const events = useBoard<EventItem[]>("/events");
+  const date = todayIso();
+  const closed = closedReason(date, events.data, group?.facility_id);
+  // An Schließtagen und vor dem Öffnen zeigt das Bild den letzten Öffnungstag, die Karten bleiben beim heutigen Tag.
+  const early = !closed && nowHour !== null && nowHour < DAY_FROM;
+  const back = closed !== null || early;
+  const last = openDay(early ? shiftDay(date, -1) : date, -1, events.data, group?.facility_id);
+  const past = useBoard<GroupToday>(back && groupId ? "/attendance/today" : null, { group_id: groupId ?? undefined, day: last }, { every: false });
+  const shown = back ? past.data : today.data;
+  const running = !back && nowHour !== null && nowHour >= DAY_FROM && nowHour <= DAY_TO;
+  const hour = hourPick ?? (running ? nowHour : 10);
+  const pictured = shown ? dayChildren(shown, locale, back ? null : nowHour) : [];
   const [q, setQ] = useState("");
   const [checkout, setCheckout] = useState<Row | null>(null);
   const [pickup, setPickup] = useState<string>("");
@@ -89,28 +85,29 @@ function Attendance() {
 
   return (
     <>
-      <PageHeader title={t("Anwesenheit", "Attendance")} description={t("Ein- und Auschecken für heute. Abholen dürfen nur berechtigte Personen.", "Check in and out for today. Only authorised people may pick up.")} />
-      {groups.data && groups.data.length > 1 && (
-        <nav aria-label={t("Gruppe wählen", "Choose group")} className="mb-5 flex gap-2 overflow-x-auto pb-1">
-          {groups.data.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              aria-pressed={g.id === groupId}
-              onClick={() => router.replace(`${pathname}?gruppe=${g.id}`, { scroll: false })}
-              className={cn(
-                "flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
-                g.id === groupId ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent",
-              )}
-            >
-              <GroupDot color={g.color} /> {g.name}
-              <span className="tabular opacity-75">
-                {g.present_now}/{g.children_count}
-              </span>
-            </button>
-          ))}
-        </nav>
-      )}
+      <SkyStage>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <h1 className="text-[32px] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[44px]">{t("Anwesenheit", "Attendance")}</h1>
+            <p className="mt-1.5 text-base font-medium text-sky-ink">
+              {closed
+                ? t(`Heute ist geschlossen (${closed.de}). Das Bild zeigt ${dates.long(last)}, weiter geht es am ${dates.long(openDay(shiftDay(date, 1), 1, events.data, group?.facility_id))}.`, `Closed today (${closed.en}). The picture shows ${dates.long(last)}, back on ${dates.long(openDay(shiftDay(date, 1), 1, events.data, group?.facility_id))}.`)
+                : early
+                  ? t(`Der Tag hat noch nicht begonnen. Das Bild zeigt ${dates.long(last)}.`, `The day has not started yet. The picture shows ${dates.long(last)}.`)
+                  : t(`${dates.long(date)}. Abholen dürfen nur berechtigte Personen.`, `${dates.long(date)}. Only authorised people may pick up.`)}
+            </p>
+          </div>
+          <Freshness queries={[today]} />
+        </div>
+        {groups.data && groups.data.length > 1 && <GroupTabs groups={groups.data} value={groupId} onChange={(id) => router.replace(`${pathname}?gruppe=${id}`, { scroll: false })} />}
+        {group && shown && (
+          <>
+            <GroupDay label={t(`Der Tag der Gruppe ${group.name}`, `The day of the group ${group.name}`)} name={group.name} color={group.color} note={group.room ?? undefined} rows={pictured} hour={hour} onHour={setHour} now={back ? null : nowHour} />
+            <WhoIsWhere rows={pictured} hour={hour} />
+          </>
+        )}
+      </SkyStage>
+      {back && groupId && <h2 className="mb-3 text-xl font-extrabold tracking-tight">{t(`Liste für heute, ${dates.long(date)}`, `List for today, ${dates.long(date)}`)}</h2>}
       {!groupId ? (
         <EmptyState title={t("Keine Gruppe zugeordnet", "No group assigned")} hint={t("Bitte wenden Sie sich an die Kita-Leitung.", "Please contact the Kita manager.")} />
       ) : (
@@ -121,13 +118,13 @@ function Attendance() {
                 <dl className="flex flex-wrap gap-2 text-sm" aria-live="polite">
                   {(
                     [
-                      ["present", t("Anwesend", "Present"), "bg-success-soft text-success"],
-                      ["expected", t("Erwartet", "Expected"), "bg-secondary text-muted-foreground"],
-                      ["picked_up", t("Abgeholt", "Picked up"), "bg-info-soft text-info"],
-                      ["absent", t("Abwesend", "Absent"), "bg-warning-soft text-warning"],
+                      ["present", t("Anwesend", "Present"), "bg-sun text-ink"],
+                      ["expected", t("Erwartet", "Expected"), "bg-card text-ink shadow-[inset_0_0_0_1.5px_var(--input)]"],
+                      ["picked_up", t("Abgeholt", "Picked up"), "bg-secondary text-ink"],
+                      ["absent", t("Abwesend", "Absent"), "bg-glow text-glow-ink"],
                     ] as const
                   ).map(([k, label, cls]) => (
-                    <div key={k} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1", cls)}>
+                    <div key={k} className={cn("flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-semibold", cls)}>
                       <dt>{label}</dt>
                       <dd className="font-bold tabular">{d.counts[k]}</dd>
                     </div>
@@ -142,9 +139,9 @@ function Attendance() {
                 {rows.map((c) => {
                   const isAbsent = c.state.startsWith("absent");
                   return (
-                    <li key={c.id} className={cn("flex flex-col rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]", isAbsent && "opacity-80")}>
+                    <li key={c.id} className={cn("flex flex-col rounded-2xl bg-card p-4 shadow-[var(--shadow-card)]", isAbsent && "bg-secondary shadow-none")}>
                       <div className="flex items-start gap-3">
-                        <span className={cn("grid size-12 shrink-0 place-items-center rounded-full text-base font-bold ring-2", avatarTone[c.state] ?? "bg-warning-soft text-warning ring-warning/30")} aria-hidden>
+                        <span className={cn("grid h-13 w-12 shrink-0 place-items-center rounded-[24px_24px_9px_9px] text-base font-extrabold", avatarTone[c.state] ?? "bg-glow text-glow-ink")} aria-hidden>
                           {initials(`${c.first_name} ${c.last_name}`)}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -202,7 +199,7 @@ function Attendance() {
                         )}
                         {c.state === "present" && (
                           <Button
-                            variant="outline"
+                            variant="secondary"
                             className="h-12 w-full text-base"
                             onClick={() => {
                               setPickup("");

@@ -98,6 +98,53 @@ final class DailyOperationsTest extends IntegrationTestCase
         self::assertNotEmpty(array_filter($slots, static fn(array $s): bool => $s['ok'] === false), 'two absent educators cause at least one shortage');
     }
 
+    public function testRatioWeekListsTheGapsOfEveryDayAndRespectsTheFacility(): void
+    {
+        $this->login('leitung');
+        $week = $this->json($this->get('/ratio-week?week=2026-12-09'))['data'];
+        self::assertSame(['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11'], $week['days']);
+        self::assertNotEmpty($week['gaps']);
+        self::assertSame([1], array_values(array_unique(array_column($week['gaps'], 'facility_id'))), 'a manager sees the own facility only');
+        // The same hours as the check for a single day.
+        $check = $this->json($this->get('/ratio-check?facility_id=1&date=2026-12-07'))['data'];
+        $expected = array_sum(array_map(static fn(array $g): int => count($g['short_hours']), $check['groups']));
+        self::assertCount($expected, array_filter($week['gaps'], static fn(array $g): bool => $g['day'] === '2026-12-07'));
+        $this->assertStatus(403, $this->get('/ratio-week?facility_id=2'));
+
+        $this->login('traeger');
+        $all = $this->json($this->get('/ratio-week?week=2026-12-09'))['data'];
+        self::assertEqualsCanonicalizing([1, 2, 3], array_values(array_unique(array_column($all['gaps'], 'facility_id'))));
+
+        $this->login('erzieher');
+        $this->assertStatus(403, $this->get('/ratio-week'));
+    }
+
+    public function testDailyAttendanceCountsPerGroupWithinTheOwnScope(): void
+    {
+        $this->login('leitung');
+        $rows = $this->json($this->get('/attendance/daily?from=2026-11-30&to=2026-12-04'))['data'];
+        self::assertCount(15, $rows, 'five days, three groups');
+        self::assertSame([1], array_values(array_unique(array_column($rows, 'facility_id'))));
+        foreach ($rows as $r) {
+            self::assertSame($r['total'], $r['present'] + $r['sick'] + $r['excused'] + $r['unexcused']);
+        }
+        self::assertSame(
+            (int) $this->db->value("SELECT COUNT(*) FROM attendance_records a JOIN children c ON c.id = a.child_id WHERE c.facility_id = 1 AND a.day = '2026-12-02' AND a.status = 'present'"),
+            array_sum(array_column(array_filter($rows, static fn(array $r): bool => $r['day'] === '2026-12-02'), 'present')),
+        );
+        $this->assertStatus(403, $this->get('/attendance/daily?facility_id=2'));
+        $this->assertProblem(422, 'validation', $this->get('/attendance/daily?from=2026-12-04&to=2026-12-01'));
+
+        $this->login('erzieher');
+        $own = $this->json($this->get('/attendance/daily?from=2026-11-30&to=2026-12-04'))['data'];
+        self::assertEqualsCanonicalizing($this->groupsOf('erzieher'), array_values(array_unique(array_column($own, 'group_id'))));
+
+        foreach (['verwaltung', 'eltern'] as $account) {
+            $this->login($account);
+            $this->assertStatus(403, $this->get('/attendance/daily'));
+        }
+    }
+
     public function testCsvExportIsFormulaSafe(): void
     {
         $childId = $this->childInFacility(1);

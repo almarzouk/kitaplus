@@ -1,42 +1,86 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../components/viz/viz.css";
+@import "../components/world/world.css";
 
-/* KitaPlus: warmes Papier, tiefes Blau als Markenfarbe, Sonnengelb und Koralle als Akzente. */
+/*
+ * KitaPlus: ein Tag im Haus als Scherenschnitt. Kornblumenblauer Himmel, Sonnenblumengelb für die Zeit,
+ * jede Gruppe hat ihr eigenes Papier. Karten sind Papierbögen mit farbiger Schnittkante statt Rahmen.
+ */
 :root {
-  --background: #f8f6f2;
-  --foreground: #1d2233;
+  --ink: #151a3c;
+  --sky: #9ab6ff;
+  --sky-deep: #7c9df5;
+  --sky-ink: #2a3263; /* Nebentext auf dem Himmel */
+  --sun: #ffc72c;
+  --sun-deep: #f0ab00;
+  --glow: #ffdccd;
+  --glow-ink: #9c2410;
+  --paper-edge: #cfdcfd;
+
+  --background: #eef3ff;
+  --foreground: #151a3c;
   --card: #ffffff;
-  --card-foreground: #1d2233;
+  --card-foreground: #151a3c;
   --popover: #ffffff;
-  --popover-foreground: #1d2233;
-  --primary: #3653a3;
+  --popover-foreground: #151a3c;
+  --primary: #3552c4;
   --primary-foreground: #ffffff;
-  --primary-soft: #e8edfa;
-  --secondary: #f1eee8;
-  --secondary-foreground: #1d2233;
-  --muted: #f1eee8;
-  --muted-foreground: #5b6072;
-  --accent: #efece5;
-  --accent-foreground: #1d2233;
-  --destructive: #b42318;
+  --primary-soft: #e2ebff;
+  --secondary: #dfe8ff;
+  --secondary-foreground: #151a3c;
+  --muted: #e9effe;
+  --muted-foreground: #4b5378;
+  --accent: #e2ebff;
+  --accent-foreground: #151a3c;
+  --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  --destructive-soft: #fdecea;
-  --warning: #8a5300;
-  --warning-soft: #fff3db;
-  --success: #12704a;
-  --success-soft: #e3f5ec;
-  --info: #1d5fb8;
-  --info-soft: #e6effa;
-  --promo: #b4471f;
-  --promo-soft: #fdeee6;
-  --border: #e6e1d8;
-  --input: #d8d2c6;
-  --ring: #3653a3;
-  --radius: 0.625rem;
-  --sidebar: #1c2240;
-  --sidebar-foreground: #ccd2e6;
-  --sidebar-muted: #8d95b5;
-  --sidebar-active: #2c3563;
+  --destructive-soft: #ffe6df;
+  --warning: #7d4a00;
+  --warning-soft: #fff1c9;
+  --success: #0f6b47;
+  --success-soft: #dcf5e6;
+  --info: #2446a8;
+  --info-soft: #e2ebff;
+  --promo: #a83a17;
+  --promo-soft: #ffe6da;
+  --border: #dbe4fb;
+  --input: #8492c8;
+  --ring: #151a3c;
+  --radius: 0.875rem;
+
+  /* Papierfarben der Gruppen: gehören zur Gruppe und bleiben beim Filtern gleich */
+  --g-amber: #e8a900;
+  --g-orange: #dc4f1e;
+  --g-violet: #7a4fd6;
+  --g-rose: #d9477a;
+  --g-sky: #3d7fdc;
+  --g-teal: #079a7c;
+  --g-lime: #93b30e;
+  --g-emerald: #0c7f4c;
+  --g-indigo: #5a4fcf;
+
+  --viz-surface: #ffffff;
+  --viz-ink: var(--ink);
+  --viz-muted: var(--muted-foreground);
+  --viz-quiet: #b4c2ea;
+  --viz-line: #e1e9fc;
+  --viz-hover: #e9effe;
+  --viz-1: #3552c4;
+  --viz-2: #e8a600;
+  --viz-3: #079a7c;
+  --viz-4: #d9477a;
+  --viz-5: #7a4fd6;
+  --viz-6: #dc4f1e;
+  --viz-good: var(--success);
+  --viz-warn: var(--warning);
+  --viz-bad: var(--destructive);
+  --viz-now: var(--ink);
+  --viz-tip: var(--ink);
+  --viz-radius: 22px;
+  --viz-edge: 0;
+  --viz-shadow: 0 3px 0 var(--paper-edge);
+  --viz-on: var(--ink);
 }
 
 @theme inline {
@@ -69,21 +113,26 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-muted: var(--sidebar-muted);
-  --color-sidebar-active: var(--sidebar-active);
+  --color-ink: var(--ink);
+  --color-sky: var(--sky);
+  --color-sky-deep: var(--sky-deep);
+  --color-sky-ink: var(--sky-ink);
+  --color-sun: var(--sun);
+  --color-glow: var(--glow);
+  --color-glow-ink: var(--glow-ink);
 
-  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
   --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 14px);
 
-  --shadow-card: 0 1px 2px rgb(15 35 33 / 0.04), 0 4px 14px rgb(15 35 33 / 0.05);
-  --shadow-pop: 0 4px 12px rgb(15 35 33 / 0.08), 0 12px 32px rgb(15 35 33 / 0.12);
+  /* Schnittkante eines Papierbogens und schwebendes Papier */
+  --shadow-card: 0 3px 0 var(--paper-edge);
+  --shadow-pop: 0 3px 0 var(--paper-edge), 0 18px 50px -12px rgb(21 26 60 / 0.35);
 }
 
 @layer base {
@@ -97,23 +146,35 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"],
+  select,
+  summary {
+    cursor: pointer;
   }
   ::selection {
-    background-color: var(--primary-soft);
-    color: var(--foreground);
+    background-color: var(--sun);
+    color: var(--ink);
   }
   button:focus-visible,
   a:focus-visible,
   [role="button"]:focus-visible,
   [role="tab"]:focus-visible,
+  [role="slider"]:focus-visible,
+  [tabindex="0"]:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
 }
@@ -122,9 +183,12 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    scrollbar-color: var(--sky-deep) transparent;
   }
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
@@ -154,6 +218,15 @@
 /* Höhe des Demo-Hinweises, damit klebende Kopfzeilen darunter beginnen */
 :root {
   --banner-h: 0px;
+}
+:root {
+  --main-pt: 1rem;
+  --side: 0px;
+}
+@media (width >= 1024px) {
+  :root:has(.staff-frame) {
+    --side: 244px;
+  }
 }
 :root:has([data-demo-banner]) {
   --banner-h: 1.75rem;

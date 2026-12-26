@@ -43,10 +43,12 @@ function StatusForm() {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">{t("Stand der Voranmeldung", "Pre-registration status")}</h1>
+    <div className="mx-auto max-w-xl px-4 pt-4 pb-14">
+      <div className="page-head">
+        <h1 className="text-[34px] leading-tight font-extrabold tracking-[-0.03em] sm:text-[46px]">{t("Stand der Voranmeldung", "Pre-registration status")}</h1>
+      </div>
       <form
-        className="mt-6 space-y-4 rounded-2xl border bg-card p-5 sm:p-6"
+        className="space-y-4 rounded-[22px] bg-card p-5 shadow-[var(--shadow-card)] sm:p-7"
         onSubmit={(e) => {
           e.preventDefault();
           void run("/public/pre-registrations/status");
@@ -62,7 +64,7 @@ function StatusForm() {
       </form>
 
       {status && (
-        <section className="mt-6 rounded-2xl border bg-card p-5 sm:p-6" aria-live="polite">
+        <section className="mt-5 rounded-[22px] bg-card p-5 shadow-[var(--shadow-card)] sm:p-7" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold">
               {status.child_first_name} · {status.facility}

@@ -61,8 +61,8 @@ export default function Voranmeldung() {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <div className="rounded-2xl border bg-card p-8 text-center shadow-[var(--shadow-card)]" role="status">
+      <div className="mx-auto max-w-xl px-4 pt-4 pb-14">
+        <div className="rounded-[22px] bg-card p-8 text-center shadow-[var(--shadow-card)]" role="status">
           <CheckCircle2 className="mx-auto size-12 text-success" aria-hidden />
           <h1 className="mt-4 text-2xl font-extrabold">{t("Voranmeldung eingegangen", "Pre-registration received")}</h1>
           <p className="mt-2 text-muted-foreground">
@@ -101,27 +101,29 @@ export default function Voranmeldung() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">{t("Kita-Platz voranmelden", "Pre-register for a Kita place")}</h1>
-      <p className="mt-2 text-muted-foreground">
+    <div className="mx-auto max-w-3xl px-4 pt-4 pb-14">
+      <div className="page-head">
+      <h1 className="text-[34px] leading-tight font-extrabold tracking-[-0.03em] sm:text-[46px]">{t("Kita-Platz voranmelden", "Pre-register for a Kita place")}</h1>
+      <p className="mt-2 text-lg font-medium text-sky-ink">
         {t("Die Vergabe erfolgt nach transparenten Kriterien. Sie erhalten eine Vorgangsnummer für Rückfragen.", "Places are allocated by transparent criteria. You receive a reference for follow-up.")}{" "}
-        <Link className="font-semibold text-primary underline-offset-4 hover:underline" href="/voranmeldung/status">
+        <Link className="font-bold text-ink underline underline-offset-4" href="/voranmeldung/status">
           {t("Stand abfragen", "Check status")}
         </Link>
       </p>
-      <p className="mt-4 rounded-xl bg-warning-soft p-3 text-sm text-warning">
+      <p className="mt-4 inline-block rounded-xl bg-sun px-4 py-2 text-[15px] font-bold">
         {t("Demo: Bitte keine echten Daten eingeben.", "Demo: please do not enter real data.")}
       </p>
+      </div>
 
-      <form onSubmit={submit} className="mt-8 space-y-8" noValidate>
+      <form onSubmit={submit} className="space-y-5" noValidate>
         {/* Honeypot für Bots: für Menschen unsichtbar */}
         <div className="absolute -left-[9999px]" aria-hidden>
           <label htmlFor="website">Website</label>
           <input id="website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
 
-        <fieldset className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
-          <legend className="px-1 text-lg font-bold">{t("Einrichtung und Betreuung", "Facility and care")}</legend>
+        <fieldset className="space-y-4 rounded-[22px] bg-card p-5 shadow-[var(--shadow-card)] sm:p-7 [&>legend+*]:clear-both">
+          <legend className="float-left mb-4 w-full text-xl font-extrabold tracking-tight">{t("Einrichtung und Betreuung", "Facility and care")}</legend>
           <Field label={t("Wunsch-Kita", "Preferred Kita")} htmlFor="facility_id" error={err("facility_id")} required>
             <select id="facility_id" name="facility_id" className={selectClass} required defaultValue="">
               <option value="" disabled>
@@ -148,8 +150,8 @@ export default function Voranmeldung() {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
-          <legend className="px-1 text-lg font-bold">{t("Kind", "Child")}</legend>
+        <fieldset className="space-y-4 rounded-[22px] bg-card p-5 shadow-[var(--shadow-card)] sm:p-7 [&>legend+*]:clear-both">
+          <legend className="float-left mb-4 w-full text-xl font-extrabold tracking-tight">{t("Kind", "Child")}</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label={t("Vorname", "First name")} htmlFor="child_first_name" error={err("child_first_name")} required>
               <Input id="child_first_name" name="child_first_name" required autoComplete="off" />
@@ -163,8 +165,8 @@ export default function Voranmeldung() {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
-          <legend className="px-1 text-lg font-bold">{t("Sorgeberechtigte Person", "Parent or guardian")}</legend>
+        <fieldset className="space-y-4 rounded-[22px] bg-card p-5 shadow-[var(--shadow-card)] sm:p-7 [&>legend+*]:clear-both">
+          <legend className="float-left mb-4 w-full text-xl font-extrabold tracking-tight">{t("Sorgeberechtigte Person", "Parent or guardian")}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("Vorname", "First name")} htmlFor="guardian_first_name" error={err("guardian_first_name")} required>
               <Input id="guardian_first_name" name="guardian_first_name" required autoComplete="given-name" />
@@ -192,8 +194,8 @@ export default function Voranmeldung() {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-3 rounded-2xl border bg-card p-5 sm:p-6">
-          <legend className="px-1 text-lg font-bold">{t("Vergabekriterien", "Allocation criteria")}</legend>
+        <fieldset className="space-y-3 rounded-[22px] bg-card p-5 shadow-[var(--shadow-card)] sm:p-7 [&>legend+*]:clear-both">
+          <legend className="float-left mb-4 w-full text-xl font-extrabold tracking-tight">{t("Vergabekriterien", "Allocation criteria")}</legend>
           {FLAGS.map(([key, de, en]) => (
             <label key={key} className="flex items-center gap-3 text-sm">
               <Checkbox checked={!!flags[key]} onCheckedChange={(v) => setFlags((s) => ({ ...s, [key]: v === true }))} />

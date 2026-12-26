@@ -1,66 +1,95 @@
 "use client";
 
-import { ArrowRight, CalendarCheck, ClipboardCheck, Euro, HeartHandshake, ShieldCheck, Tablet, UtensilsCrossed, UsersRound } from "lucide-react";
 import Link from "next/link";
+import { DemoBlocks, useSignIn } from "@/components/landing/demo-blocks";
+import { PlayDay } from "@/components/landing/play-day";
+import { FeeSteps, PickupGate, WaitingPoints } from "@/components/landing/samples";
 import { Button } from "@/components/ui/button";
+import { SkyStage } from "@/components/world/sky";
 import { useT } from "@/lib/i18n";
+
+function Entry() {
+  const t = useT();
+  const { signIn, error, pending } = useSignIn();
+  return (
+    <>
+      <DemoBlocks onPick={signIn} pending={pending} />
+      {error && (
+        <p role="alert" className="mt-3 inline-block rounded-xl bg-white px-4 py-2 font-semibold text-destructive">
+          {error}
+        </p>
+      )}
+      <p className="mt-3 text-[15px] font-medium text-sky-ink">{t("Ein Klick öffnet die Demo mit erfundenen Daten. Demo-Konten können nichts verändern.", "One click opens the demo with made-up data. Demo accounts cannot change anything.")}</p>
+    </>
+  );
+}
 
 export default function Landing() {
   const t = useT();
-  const features = [
-    { icon: Tablet, de: "Tablet-Anwesenheit", en: "Tablet attendance", dDe: "Ein- und Auschecken in Sekunden, Abholung nur durch berechtigte Personen.", dEn: "Check in and out in seconds, pickup only by authorised people." },
-    { icon: HeartHandshake, de: "Eltern-App", en: "Parent app", dDe: "Nachrichten mit Lesebestätigung, Krankmeldung, Einverständnisse, Termine und Rechnungen.", dEn: "Messages with read receipts, sick notes, consents, events and invoices." },
-    { icon: Euro, de: "Beiträge & SEPA", en: "Fees & SEPA", dDe: "Staffeln nach Stunden, Einkommen und Geschwistern, Lastschrift als pain.008.", dEn: "Brackets by hours, income and siblings, direct debit as pain.008." },
-    { icon: UsersRound, de: "Personalschlüssel", en: "Staffing ratio", dDe: "Stündliche Prüfung pro Gruppe mit Vorschlägen für Vertretungen.", dEn: "Hourly check per group with suggested substitutes." },
-    { icon: UtensilsCrossed, de: "Speiseplan", en: "Meal plan", dDe: "Allergene nach LMIV, Bestellungen mit Stichzeit, Küchenliste.", dEn: "Allergens per EU rules, orders with cut-off, kitchen list." },
-    { icon: ClipboardCheck, de: "Warteliste", en: "Waiting list", dDe: "Punkte nach Kriterien, Angebote mit Frist und automatischer Nachrückung.", dEn: "Points by criteria, offers with deadline and automatic follow-up." },
-    { icon: CalendarCheck, de: "Entwicklung", en: "Development", dDe: "Beobachtungen, Portfolio und Entwicklungsgespräche.", dEn: "Observations, portfolio and parent meetings." },
-    { icon: ShieldCheck, de: "DSGVO", en: "GDPR", dDe: "Rollen bis auf Kind- und Gruppenebene, Export, Löschfristen, Protokoll.", dEn: "Roles down to child and group level, export, retention, audit log." },
+  const more = [
+    [t("Eltern-App", "Parent app"), t("Krankmeldung, Nachrichten mit Lesebestätigung, Einverständnisse und Rechnungen.", "Sick notes, messages with read receipts, consents and invoices.")],
+    [t("Lastschrift", "Direct debit"), t("Beitragslauf mit Vorabankündigung, SEPA-Datei und Rücklastschriften.", "Fee run with advance notice, SEPA file and returned debits.")],
+    [t("Speiseplan", "Meals"), t("Wochenplan mit Allergenen, Bestellung bis zur Stichzeit, Liste für die Küche.", "Weekly menu with allergens, orders until the cut-off, list for the kitchen.")],
+    [t("Entwicklung", "Development"), t("Beobachtungen und Gespräche, sichtbar nur für die, die das Kind betreuen.", "Observations and meetings, visible only to those who look after the child.")],
+    [t("Datenschutz", "Data protection"), t("Rechte bis zur einzelnen Gruppe, Löschfristen und ein Protokoll jeder Änderung.", "Rights down to a single group, deletion periods and a log of every change.")],
+    [t("Zwei Sprachen", "Two languages"), t("Jede Seite auf Deutsch und Englisch, bedienbar auch nur mit der Tastatur.", "Every page in German and English, usable with the keyboard alone.")],
   ];
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[#f6c44f]/25 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 size-96 rounded-full bg-primary/10 blur-3xl" aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-24">
-          <p className="inline-flex rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">{t("Für Träger, Kita-Teams und Eltern", "For providers, Kita teams and parents")}</p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
-            {t("Mehr Zeit für die Kinder. Weniger Zettelwirtschaft.", "More time for the children. Less paperwork.")}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            {t(
-              "KitaPlus verbindet Anwesenheit, Elternkommunikation, Beiträge, Speiseplan und Warteliste in einer Anwendung, datenschutzfreundlich und barrierearm.",
-              "KitaPlus brings attendance, parent communication, fees, meals and the waiting list together in one privacy-friendly, accessible application.",
-            )}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6">
+        <SkyStage>
+          <div className="grid items-end gap-x-12 gap-y-4 pt-4 lg:grid-cols-[1.45fr_1fr] lg:pt-3">
+            <h1 className="text-[46px] leading-[0.95] font-extrabold tracking-[-0.045em] text-balance sm:text-[68px] lg:text-[88px]">{t("Genug Hände zu jeder Stunde", "Enough hands at every hour")}</h1>
+            <p className="max-w-md text-lg font-medium text-balance text-sky-ink lg:pb-2 lg:text-xl">{t("KitaPlus zeigt der Leitung, wann im Haus jemand fehlt, und dem Team, wer da ist und wer abholen darf.", "KitaPlus shows managers when someone is missing, and the team who is in and who may pick up.")}</p>
+          </div>
+          <div className="mt-6 lg:mt-7">
+            <Entry />
+          </div>
+          <div className="mt-12 lg:mt-10">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+              <h2 className="max-w-2xl text-3xl leading-tight font-extrabold tracking-[-0.03em] sm:text-[42px]">{t("Paula ist heute krank", "Paula is ill today")}</h2>
+              <p className="max-w-md font-medium text-balance text-sky-ink">{t("Holen Sie Ersatz, tippen Sie auf andere Namen und ziehen Sie die Sonne durch den Tag. Haus und Namen sind ein Beispiel.", "Find cover, tap other names and drag the sun through the day. The house and names are an example.")}</p>
+            </div>
+            <PlayDay />
+          </div>
+        </SkyStage>
+
+        <section className="sheet mt-6 p-6 sm:p-10">
+          <PickupGate />
+        </section>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <section className="rounded-[22px] bg-sun p-6 sm:p-8">
+            <WaitingPoints />
+          </section>
+          <section className="sheet p-6 sm:p-8">
+            <FeeSteps />
+          </section>
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">{t("Punkte, Stufen und Namen sind Beispielwerte aus der Demo. Jeder Träger stellt sie selbst ein.", "Points, levels and names are sample values from the demo. Every provider sets their own.")}</p>
+
+        <section className="py-16 lg:py-24" aria-labelledby="mehr">
+          <h2 id="mehr" className="text-3xl font-extrabold tracking-[-0.03em] sm:text-[42px]">
+            {t("Was noch im Haus ist", "What else is in the house")}
+          </h2>
+          <dl className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xl font-bold">{k}</dt>
+                <dd className="mt-1.5 text-[17px] text-muted-foreground">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-12 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/login">
-                {t("Demo ansehen", "View the demo")} <ArrowRight aria-hidden />
-              </Link>
+              <Link href="/login">{t("Zur Demo", "Open the demo")}</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="sun">
               <Link href="/voranmeldung">{t("Kita-Platz anfragen", "Request a Kita place")}</Link>
             </Button>
           </div>
-        </div>
-      </section>
-      <section className="mx-auto max-w-6xl px-4 pb-20" aria-labelledby="features">
-        <h2 id="features" className="sr-only">
-          {t("Funktionen", "Features")}
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((f) => (
-            <li key={f.de} className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
-              <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
-                <f.icon className="size-5" aria-hidden />
-              </span>
-              <h3 className="mt-3 font-bold">{t(f.de, f.en)}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(f.dDe, f.dEn)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </section>
+      </div>
+      <div className="footer-hill" aria-hidden />
     </>
   );
 }

@@ -147,7 +147,7 @@ export default function Facilities() {
         {(rows) => (
           <ul className="grid gap-4 md:grid-cols-2">
             {rows.map((f) => (
-              <li key={f.id} className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
+              <li key={f.id} className="rounded-2xl bg-card p-5 shadow-[var(--shadow-card)]">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h2 className="text-lg font-bold">{f.name}</h2>

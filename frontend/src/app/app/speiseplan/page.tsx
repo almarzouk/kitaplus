@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useFacility } from "@/lib/facility";
 import { fmtDate, fmtWeekday, todayIso } from "@/lib/format";
+import { isDay, openDay } from "@/lib/opening";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/query";
 import { can, useSession } from "@/lib/session";
@@ -112,7 +113,8 @@ function Plan() {
   const sp = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const week = mondayOf(sp.get("woche") ?? todayIso());
+  const asked = sp.get("woche");
+  const week = mondayOf(isDay(asked) ? asked : openDay(todayIso(), 1));
   const setWeek = (w: string) => router.replace(`${pathname}?woche=${w}`, { scroll: false });
   const editable = can(me, "meals.write");
   const q = useApi<MealPlan | null>("/meal-plans", { week, facility_id: facility?.id });

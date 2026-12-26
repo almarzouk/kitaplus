@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useFacility } from "@/lib/facility";
 import { fmtDate } from "@/lib/format";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
+import { lbl, STAFF_ABSENCE } from "@/lib/labels";
 import { useApi } from "@/lib/query";
 import { can, useSession } from "@/lib/session";
 import type { Group } from "@/lib/types";
@@ -110,6 +111,7 @@ function Create() {
 
 export default function Staff() {
   const t = useT();
+  const { locale } = useLocale();
   const me = useSession();
   const q = useApi<StaffRow[]>("/staff");
   return (
@@ -131,7 +133,7 @@ export default function Staff() {
               {
                 key: "today",
                 header: t("Heute", "Today"),
-                cell: (s) => (s.absent_today ? <ToneBadge tone="warning">{s.absent_today}</ToneBadge> : <span className="text-muted-foreground">{t("im Dienst", "on duty")}</span>),
+                cell: (s) => (s.absent_today ? <ToneBadge tone="warning">{lbl(STAFF_ABSENCE, s.absent_today, locale)}</ToneBadge> : <span className="text-muted-foreground">{t("im Dienst", "on duty")}</span>),
               },
             ]}
           />

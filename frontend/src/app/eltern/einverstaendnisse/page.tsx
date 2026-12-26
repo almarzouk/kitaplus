@@ -25,7 +25,7 @@ export default function ParentConsents() {
         {(list) => (
           <ul className="space-y-4">
             {list.map((c) => (
-              <li key={c.id} className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]">
+              <li key={c.id} className="rounded-2xl bg-card p-4 shadow-[var(--shadow-card)]">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-bold">{c.title}</h2>
                   <ToneBadge tone={c.is_open ? "info" : "neutral"}>{c.is_open ? `${t("bis", "by")} ${fmtDate(c.due_date)}` : t("Abgeschlossen", "Closed")}</ToneBadge>

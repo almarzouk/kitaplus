@@ -3,9 +3,10 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { GroupDot } from "@/components/app/kita";
-import { Money, PageHeader, Panel, ProgressBar } from "@/components/app/page";
+import { Money, PageHeader, Panel } from "@/components/app/page";
 import { EmptyState, QueryView } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
+import { paper } from "@/components/world/shapes";
 import { Input } from "@/components/ui/input";
 import { fileUrl } from "@/lib/api";
 import { money, todayIso } from "@/lib/format";
@@ -85,18 +86,18 @@ function MealBilling() {
               <caption className="sr-only">
                 {t("Essensgeld je Kind", "Meal costs per child")}
               </caption>
-              <thead className="sticky top-0 bg-muted text-xs text-muted-foreground">
+              <thead className="sticky top-0 bg-muted text-[13px] text-sky-ink">
                 <tr>
-                  <th scope="col" className="px-5 py-2 text-left font-medium">
+                  <th scope="col" className="px-5 py-2 text-left font-bold">
                     {t("Kind", "Child")}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                  <th scope="col" className="px-3 py-2 text-right font-bold">
                     {t("Bestellt", "Ordered")}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                  <th scope="col" className="px-3 py-2 text-right font-bold">
                     {t("Abbestellt", "Cancelled")}
                   </th>
-                  <th scope="col" className="px-5 py-2 text-right font-medium">
+                  <th scope="col" className="px-5 py-2 text-right font-bold">
                     {t("Betrag", "Amount")}
                   </th>
                 </tr>
@@ -175,7 +176,7 @@ export default function Reports() {
                 <caption className="sr-only">
                   {t("Belegung je Gruppe", "Occupancy per group")}
                 </caption>
-                <thead className="bg-muted/50 text-xs text-muted-foreground">
+                <thead className="bg-muted text-[13px] text-sky-ink">
                   <tr>
                     {[
                       t("Gruppe", "Group"),
@@ -190,7 +191,7 @@ export default function Reports() {
                       <th
                         key={h}
                         scope="col"
-                        className={`px-4 py-2 font-medium ${i > 2 ? "text-right" : "text-left"}`}
+                        className={`px-4 py-2.5 font-bold ${i > 2 ? "text-right" : "text-left"}`}
                       >
                         {h}
                       </th>
@@ -207,21 +208,28 @@ export default function Reports() {
                         <span className="flex items-center gap-2">
                           <GroupDot color={r.color} /> {r.group}{" "}
                           <span className="font-normal text-muted-foreground">
-                            · {r.facility}
+                            {r.facility}
                           </span>
                         </span>
                       </th>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-2.5 whitespace-nowrap">
                         {lbl(AGE_BAND, r.age_band, locale)}
                       </td>
-                      <td className="w-48 px-4 py-2.5">
-                        <span className="mb-1 block text-xs tabular">
-                          {r.children}/{r.capacity}
+                      <td className="w-[38%] min-w-60 px-4 py-2.5">
+                        <span className="flex items-center gap-3">
+                          <span
+                            className="place-blocks flex-1"
+                            aria-hidden
+                            style={{ "--paper": paper(r.color) } as React.CSSProperties}
+                          >
+                            {Array.from({ length: Math.max(r.capacity, r.children) }, (_, i) => (
+                              <i key={i} data-shade={i < r.children ? 0 : -1} />
+                            ))}
+                          </span>
+                          <span className="font-bold tabular">
+                            {r.children} / {r.capacity}
+                          </span>
                         </span>
-                        <ProgressBar
-                          value={r.children / r.capacity}
-                          label={`${t("Belegung", "Occupancy")} ${r.group}`}
-                        />
                       </td>
                       {[r.u3, r.hours_25, r.hours_35, r.hours_45].map(
                         (v, i) => (
@@ -253,7 +261,7 @@ export default function Reports() {
               {(rows) => (
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {rows.map((r) => (
-                    <li key={r.group_id} className="rounded-xl border p-4">
+                    <li key={r.group_id} className="rounded-2xl bg-muted p-4">
                       <p className="flex items-center gap-2 font-semibold">
                         <GroupDot color={r.color} /> {r.group}{" "}
                         <span className="text-xs font-normal text-muted-foreground">
@@ -266,10 +274,25 @@ export default function Reports() {
                         )}{" "}
                         %
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {r.present_days} {t("Anwesenheitstage", "days present")}{" "}
-                        · {r.sick_days} {t("krank", "sick")} ·{" "}
-                        {r.other_absence_days} {t("sonstige", "other")}
+                      <span
+                        className="mt-2 flex h-4 gap-0.5 overflow-hidden rounded-[6px]"
+                        aria-hidden
+                      >
+                        {[
+                          [r.present_days, paper(r.color)],
+                          [r.sick_days, "var(--ink)"],
+                          [r.other_absence_days, "#9aa5cc"],
+                        ].map(([n, color]) => (
+                          <span
+                            key={color}
+                            style={{ flexGrow: Number(n), background: String(color) }}
+                          />
+                        ))}
+                      </span>
+                      <p className="mt-2 text-[13px] text-muted-foreground">
+                        {r.present_days} {t("Tage da", "days present")},{" "}
+                        {r.sick_days} {t("krank", "sick")},{" "}
+                        {r.other_absence_days} {t("aus anderem Grund gefehlt", "missed for other reasons")}
                       </p>
                     </li>
                   ))}

@@ -19,7 +19,7 @@ export default function More() {
   return (
     <>
       <PageHeader title={t("Mehr", "More")} />
-      <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+      <ul className="divide-y overflow-hidden rounded-2xl bg-card">
         {links.map((l) => (
           <li key={l.href}>
             <Link href={l.href} className="flex items-center gap-3 px-4 py-4 font-semibold hover:bg-accent">

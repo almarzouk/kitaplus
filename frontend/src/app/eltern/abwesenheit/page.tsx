@@ -87,7 +87,7 @@ export default function Absence() {
         {(list) => (
           <ul className="space-y-2">
             {list.map((n) => (
-              <li key={n.id} className="flex items-center justify-between gap-2 rounded-2xl border bg-card p-4 text-sm">
+              <li key={n.id} className="flex items-center justify-between gap-2 rounded-2xl bg-card p-4 text-sm">
                 <span>
                   <b>{n.child_name}</b> · {lbl(ABSENCE_REASON, n.reason, locale)}
                   <span className="block text-muted-foreground">{fmtDate(n.date_from)}{n.date_to !== n.date_from && ` – ${fmtDate(n.date_to)}`}</span>

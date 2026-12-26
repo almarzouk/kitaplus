@@ -9,6 +9,7 @@ import { PageHeader, Panel } from "@/components/app/page";
 import { EmptyState, LoadingState, QueryView } from "@/components/app/states";
 import { api } from "@/lib/api";
 import { fmtDate, fmtWeekday, todayIso } from "@/lib/format";
+import { openDay } from "@/lib/opening";
 import { useT } from "@/lib/i18n";
 import type { MealPlan } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -63,7 +64,7 @@ function OrderList({ kid }: { kid: Kid }) {
 export default function ParentMeals() {
   const t = useT();
   const kids = useQuery({ queryKey: ["parent-overview"], queryFn: () => api<{ children: Kid[] }>("/parent/overview") });
-  const [week, setWeek] = useState(mondayOf(todayIso()));
+  const [week, setWeek] = useState(mondayOf(openDay(todayIso(), 1)));
   const facility = kids.data?.children[0]?.facility_id;
   const plan = useQuery({ queryKey: ["meal-plan", facility, week], queryFn: () => api<MealPlan | null>("/meal-plans", { query: { facility_id: facility, week } }), enabled: !!facility });
   if (kids.isPending) return <LoadingState />;

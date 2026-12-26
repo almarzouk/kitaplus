@@ -46,9 +46,8 @@ export function LanguageSwitch({
       variant="ghost"
       size="sm"
       className={cn(
-        "gap-1.5 font-semibold",
-        dark &&
-          "text-sidebar-foreground hover:bg-sidebar-active hover:text-white",
+        "gap-1.5 text-sm font-semibold hover:bg-[#b4c9ff]",
+        dark && "text-white hover:bg-white/15",
         className,
       )}
       onClick={async () => {
@@ -85,11 +84,11 @@ export function UserMenu({ profileHref }: { profileHref: string }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-accent"
+          className="flex items-center gap-2 rounded-xl px-1.5 py-1 text-left hover:bg-[#b4c9ff]"
         >
           <span className="sr-only">{t("Benutzermenü", "User menu")}: </span>
           <span
-            className="grid size-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+            className="grid size-9 place-items-center rounded-[18px_18px_7px_7px] bg-ink text-xs font-bold text-white"
             aria-hidden
           >
             {initials(fullName(me))}
@@ -99,7 +98,7 @@ export function UserMenu({ profileHref }: { profileHref: string }) {
             <span className="block max-w-44 truncate text-sm font-semibold">
               {fullName(me)}
             </span>
-            <span className="block max-w-44 truncate text-xs text-muted-foreground">
+            <span className="block max-w-44 truncate text-xs font-medium text-sky-ink">
               {roles}
             </span>
           </span>
@@ -157,12 +156,12 @@ export function NotificationBell({ linkPrefix = "" }: { linkPrefix?: string }) {
         <Button
           variant="ghost"
           size="icon"
-          className="relative"
+          className="relative hover:bg-[#b4c9ff]"
           aria-label={`${t("Benachrichtigungen", "Notifications")}, ${unread} ${t("ungelesen", "unread")}`}
         >
           <Bell />
           {unread > 0 && (
-            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-promo px-1 text-[10px] font-bold text-white tabular">
+            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-md bg-destructive px-1 text-[10px] font-bold text-white tabular">
               {unread}
             </span>
           )}

@@ -629,6 +629,20 @@ final class DemoSeeder
         $this->db->insertMany('pickup_logs', $pickupLogs, 300);
     }
 
+    /** The team training closes the houses on 9 January, or on the Friday before a weekend. */
+    private function trainingDay(int $year): string
+    {
+        $day = new DateTimeImmutable($year . '-01-09');
+
+        return ((int) $day->format('N') >= 6 ? $day->modify('last friday') : $day)->format('Y-m-d');
+    }
+
+    /** Saturday and Sunday move to the following Monday. */
+    private function nextWeekday(DateTimeImmutable $day): DateTimeImmutable
+    {
+        return (int) $day->format('N') >= 6 ? $day->modify('next monday') : $day;
+    }
+
     /** @return array<string, true> */
     private function closedDays(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
@@ -638,6 +652,7 @@ final class DemoSeeder
             foreach (['10-03', '11-01', '12-24', '12-25', '12-26', '12-31', '01-01'] as $md) {
                 $days[$y . '-' . $md] = true;
             }
+            $days[$this->trainingDay($y)] = true;
         }
 
         return $days;
@@ -691,12 +706,16 @@ final class DemoSeeder
         }
         $today = new DateTimeImmutable($this->today);
         $monday = $today->modify('-' . ((int) $today->format('N') - 1) . ' days');
+        $noKitchen = $this->closedDays($monday->modify('-2 weeks'), $monday->modify('+3 weeks'));
         foreach ($this->facilities as $fi => $f) {
             for ($w = -2; $w <= 2; $w++) {
                 $week = $monday->modify(sprintf('%+d weeks', $w));
                 $planId = $this->db->insert('meal_plans', ['facility_id' => $f['id'], 'week_start' => $week->format('Y-m-d'), 'published' => $w <= 1 ? 1 : 0, 'created_at' => $this->stamp]);
                 for ($d = 0; $d < 5; $d++) {
                     $day = $week->modify('+' . $d . ' days')->format('Y-m-d');
+                    if (isset($noKitchen[$day])) {
+                        continue;
+                    }
                     foreach ([['fruehstueck', $breakfasts[($d + $fi) % 3]], ['mittag', $menus[($d + $w * 5 + $fi * 3 + 60) % count($menus)]], ['snack', ['Obst- und Rohkostteller', true, []]]] as [$course, [$title, $veg, $codes]]) {
                         $itemId = $this->db->insert('meal_items', ['meal_plan_id' => $planId, 'day' => $day, 'course' => $course, 'title' => $title, 'vegetarian' => $veg ? 1 : 0]);
                         foreach ($codes as $code) {
@@ -799,13 +818,15 @@ final class DemoSeeder
         }
 
         // Announcements with read receipts.
+        $weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+        $eveningDay = $weekdays[(int) $this->nextWeekday($today->modify('+2 days'))->format('N') - 1];
         $notes = [
             ['Laternenumzug am Martinstag', 'Am 11. November ziehen wir um 17 Uhr mit unseren Laternen durch das Viertel. Treffpunkt ist der Kita-Garten. Für Punsch und Weckmänner ist gesorgt.', null, -26],
             ['Nikolaus besucht uns', 'Am 6. Dezember kommt der Nikolaus in die Kita. Bitte stellen Sie einen Stiefel mit Namen in die Garderobe.', null, -4],
-            ['Schließtage zwischen den Jahren', 'Die Kita bleibt vom 24.12. bis einschließlich 01.01. geschlossen. Ab dem 02.01. sind wir wieder für Sie da.', null, -12],
+            ['Schließtage zum Jahreswechsel', 'Vom 24. bis 26. Dezember, an Silvester und an Neujahr bleibt die Kita geschlossen. An den anderen Tagen sind wir wie gewohnt für Sie da.', null, -12],
             ['Läuse in der Gruppe', 'In unserer Gruppe wurden Kopfläuse festgestellt. Bitte kontrollieren Sie die Haare Ihres Kindes und informieren Sie uns.', 'group', -2],
             ['Neue Matschecke im Garten', 'Unser Förderverein hat eine Matschecke finanziert. Bitte geben Sie wetterfeste Kleidung mit.', null, -18],
-            ['Elternabend', 'Herzliche Einladung zum Elternabend am Mittwoch um 19:30 Uhr. Themen: Jahresplanung, Wahl des Elternbeirats.', null, -8],
+            ['Elternabend', sprintf('Herzliche Einladung zum Elternabend am %s um 19:30 Uhr. Themen: Jahresplanung, Wahl des Elternbeirats.', $eveningDay), null, -8],
         ];
         foreach ($this->facilities as $f) {
             $fGroups = array_values(array_filter($this->groups, static fn(array $g): bool => $g['facility_id'] === $f['id']));
@@ -841,14 +862,11 @@ final class DemoSeeder
             ];
             foreach ($events as [$title, $start, $end, $location, $closed, $when]) {
                 if (str_starts_with($when, 'rel:')) {
-                    $date = $today->modify('+' . substr($when, 4) . ' days');
-                    if ((int) $date->format('N') >= 6) {
-                        $date = $date->modify('next monday');
-                    }
-                    $date = $date->format('Y-m-d');
+                    $date = $this->nextWeekday($today->modify('+' . substr($when, 4) . ' days'))->format('Y-m-d');
                 } else {
                     $year = (int) $today->format('Y');
-                    $date = sprintf('%d-%s', $when === '01-09' ? $year + 1 : $year, $when);
+                    $training = $this->trainingDay($year);
+                    $date = $when === '01-09' ? ($training < $this->today ? $this->trainingDay($year + 1) : $training) : $year . '-' . $when;
                 }
                 $this->db->insert('events', [
                     'facility_id' => $f['id'],

@@ -258,6 +258,42 @@ final class AttendanceService
     }
 
     /**
+     * Attendance per day and group for charts. Counts only, no names; days without records are left out.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function daily(CurrentUser $user, ?int $facilityId, string $from, string $to, ?int $groupId): array
+    {
+        [$scope, $params] = $this->policy->childScope($user, 'attendance.read', $facilityId);
+        $sql = "SELECT a.day, g.id, g.name, g.color, g.facility_id,
+                SUM(CASE WHEN a.status = 'present' THEN 1 ELSE 0 END) AS present,
+                SUM(CASE WHEN a.status = 'absent_sick' THEN 1 ELSE 0 END) AS sick,
+                SUM(CASE WHEN a.status = 'absent_excused' THEN 1 ELSE 0 END) AS excused,
+                SUM(CASE WHEN a.status = 'absent_unexcused' THEN 1 ELSE 0 END) AS unexcused,
+                COUNT(a.id) AS total
+             FROM attendance_records a JOIN children c ON c.id = a.child_id JOIN kita_groups g ON g.id = a.group_id
+             WHERE {$scope} AND a.day BETWEEN ? AND ?";
+        $params = array_merge($params, [$from, $to]);
+        if ($groupId !== null) {
+            $sql .= ' AND a.group_id = ?';
+            $params[] = $groupId;
+        }
+
+        return array_map(static fn(array $r): array => [
+            'day' => $r['day'],
+            'group_id' => (int) $r['id'],
+            'group' => $r['name'],
+            'color' => $r['color'],
+            'facility_id' => (int) $r['facility_id'],
+            'present' => (int) $r['present'],
+            'sick' => (int) $r['sick'],
+            'excused' => (int) $r['excused'],
+            'unexcused' => (int) $r['unexcused'],
+            'total' => (int) $r['total'],
+        ], $this->db->all($sql . ' GROUP BY a.day, g.id, g.name, g.color, g.facility_id ORDER BY a.day, g.id', $params));
+    }
+
+    /**
      * Daily attendance for a facility and date range (report + CSV export).
      *
      * @return list<array<string, mixed>>

@@ -134,6 +134,14 @@ final class StaffController extends Controller
         return $this->ok($response, $this->staff->ratioCheck($this->user($request), $facility, $day));
     }
 
+    /** Missing educators per hour for the five working days of a week. */
+    public function ratioWeek(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $day = $this->queryDate($request, 'week', $this->clock->today()) ?? $this->clock->today();
+
+        return $this->ok($response, $this->staff->ratioWeek($this->user($request), $this->facilityId($request), $day));
+    }
+
     public function ratioRules(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         return $this->ok($response, $this->staff->ratioRules($this->user($request)));

@@ -133,6 +133,7 @@ return static function (App $app, ContainerInterface $c): void {
             $a->get('/attendance', [Att::class, 'report']);
             $a->get('/attendance/export', [Att::class, 'export']);
             $a->get('/attendance/stats', [Att::class, 'stats']);
+            $a->get('/attendance/daily', [Att::class, 'daily']);
             $a->get('/absence-notices', [Att::class, 'notices']);
             $a->post('/absence-notices', [Att::class, 'reportAbsence']);
             $a->delete('/absence-notices/{id}', [Att::class, 'withdrawNotice']);
@@ -204,6 +205,7 @@ return static function (App $app, ContainerInterface $c): void {
             $a->get('/staff-absences', [Stf::class, 'absences']);
             $a->post('/staff-absences', [Stf::class, 'reportAbsence']);
             $a->get('/ratio-check', [Stf::class, 'ratioCheck']);
+            $a->get('/ratio-week', [Stf::class, 'ratioWeek']);
             $a->get('/ratio-rules', [Stf::class, 'ratioRules']);
             $a->put('/ratio-rules/{id}', [Stf::class, 'updateRatioRule']);
 

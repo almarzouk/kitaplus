@@ -22,7 +22,7 @@ import {
   CalendarClock,
   ChartColumn,
 } from "lucide-react";
-import { LoadingState } from "@/components/app/states";
+import { CurtainState } from "@/components/app/states";
 import { StaffShell, type NavItem } from "@/components/app/staff-shell";
 import { FacilityProvider } from "@/lib/facility";
 import { useT } from "@/lib/i18n";
@@ -66,7 +66,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SessionGate area="staff" fallback={<LoadingState className="mx-auto max-w-3xl p-8" />}>
+    <SessionGate area="staff" fallback={<CurtainState />}>
       <FacilityProvider>
         <Shell>{children}</Shell>
       </FacilityProvider>

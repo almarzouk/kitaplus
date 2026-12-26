@@ -77,6 +77,12 @@ export const AREA: Record<string, { de: string; en: string }> = {
   emotional: { de: "Emotionale Entwicklung", en: "Emotional" },
 };
 
+/** Gründe, aus denen Personal fehlt (Schlüssel wie in der API). */
+export const STAFF_ABSENCE: Record<string, { de: string; en: string }> = {
+  krank: { de: "Krank", en: "Ill" },
+  urlaub: { de: "Urlaub", en: "Holiday" },
+  fortbildung: { de: "Fortbildung", en: "Training" },
+};
 export const ABSENCE_REASON: Record<string, { de: string; en: string }> = {
   krank: { de: "Krankheit", en: "Illness" },
   urlaub: { de: "Urlaub", en: "Holiday" },
@@ -96,16 +102,17 @@ export const AGE_BAND: Record<string, { de: string; en: string }> = {
   mixed: { de: "altersgemischt", en: "mixed ages" },
 };
 
+/** Hintergrund je Gruppe: helles Papier in der Gruppenfarbe (Werte in globals.css) */
 export const GROUP_COLOR: Record<string, string> = {
-  amber: "bg-amber-100 text-amber-900 ring-amber-300",
-  orange: "bg-orange-100 text-orange-900 ring-orange-300",
-  violet: "bg-violet-100 text-violet-900 ring-violet-300",
-  rose: "bg-rose-100 text-rose-900 ring-rose-300",
-  sky: "bg-sky-100 text-sky-900 ring-sky-300",
-  teal: "bg-teal-100 text-teal-900 ring-teal-300",
-  lime: "bg-lime-100 text-lime-900 ring-lime-300",
-  emerald: "bg-emerald-100 text-emerald-900 ring-emerald-300",
-  indigo: "bg-indigo-100 text-indigo-900 ring-indigo-300",
+  amber: "[--paper:var(--g-amber)]",
+  orange: "[--paper:var(--g-orange)]",
+  violet: "[--paper:var(--g-violet)]",
+  rose: "[--paper:var(--g-rose)]",
+  sky: "[--paper:var(--g-sky)]",
+  teal: "[--paper:var(--g-teal)]",
+  lime: "[--paper:var(--g-lime)]",
+  emerald: "[--paper:var(--g-emerald)]",
+  indigo: "[--paper:var(--g-indigo)]",
 };
 
 /** Label in der aktuellen Sprache */

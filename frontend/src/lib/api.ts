@@ -98,7 +98,7 @@ export interface Page<T> {
   meta: { total: number; page: number; per_page: number; pages: number };
 }
 
-export const page = <T,>(path: string, query?: Query) => request<Page<T>>(path, { query });
+export const page = <T,>(path: string, query?: Query, opts: RequestOptions = {}) => request<Page<T>>(path, { ...opts, query });
 
 export const newIdempotencyKey = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;

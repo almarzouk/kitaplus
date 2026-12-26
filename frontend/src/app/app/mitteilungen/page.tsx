@@ -142,7 +142,7 @@ export default function Announcements() {
         {(list) => (
           <ul className="space-y-4">
             {list.map((a) => (
-              <li key={a.id} className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
+              <li key={a.id} className="rounded-2xl bg-card p-5 shadow-[var(--shadow-card)]">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="text-lg font-bold">{a.title}</h2>
                   <ToneBadge tone={a.group ? "promo" : "primary"}>{a.group ? `${t("Gruppe", "Group")} ${a.group}` : a.facility}</ToneBadge>

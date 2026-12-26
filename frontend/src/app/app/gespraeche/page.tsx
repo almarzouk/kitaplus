@@ -93,13 +93,13 @@ export default function Meetings() {
                 [t("Abgeschlossen", "Completed"), past],
               ].map(([title, items]) => (
                 <section key={title as string}>
-                  <h2 className="mb-3 text-sm font-bold tracking-wide text-muted-foreground uppercase">{title as string}</h2>
+                  <h2 className="mb-3 text-xl font-extrabold tracking-tight">{title as string}</h2>
                   {(items as Meeting[]).length === 0 ? (
                     <p className="text-sm text-muted-foreground">–</p>
                   ) : (
                     <ul className="space-y-2">
                       {(items as Meeting[]).map((m) => (
-                        <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]">
+                        <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4 shadow-[var(--shadow-card)]">
                           <div className="min-w-0 flex-1">
                             <p className="font-bold">
                               <Link href={`/app/kinder/${m.child_id}?tab=entwicklung`} className="hover:text-primary">

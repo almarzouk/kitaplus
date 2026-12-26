@@ -9,6 +9,7 @@ const dateTime = new Intl.DateTimeFormat("de-DE", {
   minute: "2-digit",
   timeZone: "Europe/Berlin",
 });
+const monthLong = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" });
 const month = new Intl.DateTimeFormat("de-DE", { month: "short", year: "2-digit", timeZone: "UTC" });
 
 export const money = (cents: number | null | undefined) => (cents == null ? "–" : eur.format(cents / 100));
@@ -25,8 +26,10 @@ function toDate(v: string | Date) {
 }
 export const fmtDate = (v: string | Date | null | undefined) => (v ? date.format(toDate(v)) : "–");
 export const fmtDateTime = (v: string | Date | null | undefined) => (v ? dateTime.format(toDate(v)) : "–");
-/** „2026-12“, „2026-12-01“ oder ISO-Zeitpunkt → „Dezember 2026“ */
+/** „2026-12“, „2026-12-01“ oder ISO-Zeitpunkt wird zu „Dez. 26“ */
 export const fmtMonth = (v: string) => month.format(new Date(v.slice(0, 7) + "-15T12:00:00Z"));
+/** Dasselbe ausgeschrieben für Überschriften: „Dezember 2026“ */
+export const fmtMonthLong = (v: string) => monthLong.format(new Date(v.slice(0, 7) + "-15T12:00:00Z"));
 
 export function relative(v: string | Date) {
   const diff = (toDate(v).getTime() - Date.now()) / 1000;

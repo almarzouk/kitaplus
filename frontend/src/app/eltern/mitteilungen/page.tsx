@@ -22,7 +22,7 @@ export default function ParentAnnouncements() {
         {(list) => (
           <ul className="space-y-3">
             {list.map((a) => (
-              <li key={a.id} className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]">
+              <li key={a.id} className="rounded-2xl bg-card p-4 shadow-[var(--shadow-card)]">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-bold">{a.title}</h2>
                   <ToneBadge tone={a.group ? "promo" : "neutral"}>{a.group ?? a.facility}</ToneBadge>

@@ -6,7 +6,7 @@ import { Money, PageHeader, Panel, StatusBadge } from "@/components/app/page";
 import { EmptyState, QueryView } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
 import { api, fileUrl } from "@/lib/api";
-import { fmtDate, fmtMonth, todayIso } from "@/lib/format";
+import { fmtDate, fmtMonthLong, todayIso } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { FEE_ITEM_STATUS } from "@/lib/labels";
 
@@ -39,9 +39,9 @@ export default function ParentInvoices() {
         {(list) => (
           <ul className="space-y-3">
             {list.map((inv) => (
-              <li key={inv.period} className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]">
+              <li key={inv.period} className="rounded-2xl bg-card p-4 shadow-[var(--shadow-card)]">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-bold">{fmtMonth(inv.period)}</h2>
+                  <h2 className="font-bold">{fmtMonthLong(inv.period)}</h2>
                   <Money cents={inv.total_cents} strong className="text-lg" />
                 </div>
                 <p className="text-xs text-muted-foreground">{t("Einzug am", "Collected on")} {fmtDate(inv.collection_date)}</p>

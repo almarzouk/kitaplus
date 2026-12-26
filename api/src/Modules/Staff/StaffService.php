@@ -341,6 +341,33 @@ final class StaffService
         ];
     }
 
+    /**
+     * The ratio check for Monday to Friday of one week, reduced to the gaps.
+     *
+     * @return array{week_start: string, days: list<string>, gaps: list<array<string, mixed>>}
+     */
+    public function ratioWeek(CurrentUser $user, ?int $facilityId, string $day): array
+    {
+        $facilities = $this->policy->facilities($user, 'ratio.read', $facilityId);
+        $date = new \DateTimeImmutable($day);
+        $monday = $date->modify('-' . ((int) $date->format('N') - 1) . ' days');
+        $days = array_map(static fn(int $i): string => $monday->modify('+' . $i . ' days')->format('Y-m-d'), range(0, 4));
+        $gaps = [];
+        foreach ($facilities as $fid) {
+            foreach ($days as $d) {
+                foreach ($this->ratioCheck($user, $fid, $d)['groups'] as $g) {
+                    foreach ($g['slots'] as $slot) {
+                        if (!$slot['ok']) {
+                            $gaps[] = ['day' => $d, 'hour' => $slot['hour'], 'facility_id' => $fid, 'group_id' => $g['group_id'], 'group' => $g['group'], 'color' => $g['color'], 'missing' => $slot['required'] - $slot['staff']];
+                        }
+                    }
+                }
+            }
+        }
+
+        return ['week_start' => $days[0], 'days' => $days, 'gaps' => $gaps];
+    }
+
     /** @return list<array<string, mixed>> */
     private function availableSubstitutes(int $facilityId, string $day): array
     {

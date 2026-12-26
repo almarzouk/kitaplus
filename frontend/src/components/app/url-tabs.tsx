@@ -14,7 +14,7 @@ export function useTab(tabs: readonly string[], key = "tab") {
 export function UrlTabs({ tabs, current, param = "tab", className }: { tabs: { value: string; label: string; count?: number }[]; current: string; param?: string; className?: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Tabs" className={cn("mb-5 inline-flex flex-wrap gap-1 rounded-xl border bg-card p-1", className)}>
+    <nav aria-label="Tabs" className={cn("mb-5 inline-flex max-w-full flex-wrap gap-1 rounded-2xl bg-card p-1.5 shadow-[var(--shadow-card)]", className)}>
       {tabs.map((t, i) => (
         <Link
           key={t.value}
@@ -22,12 +22,12 @@ export function UrlTabs({ tabs, current, param = "tab", className }: { tabs: { v
           aria-current={t.value === current ? "page" : undefined}
           scroll={false}
           className={cn(
-            "rounded-lg px-3 py-1.5 text-sm transition-colors",
-            t.value === current ? "bg-primary-soft font-medium text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            "rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors",
+            t.value === current ? "bg-ink text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground",
           )}
         >
           {t.label}
-          {t.count != null && <span className="ml-1.5 text-xs tabular opacity-70">{t.count}</span>}
+          {t.count != null && <span className="ml-1.5 text-xs tabular">{t.count}</span>}
         </Link>
       ))}
     </nav>

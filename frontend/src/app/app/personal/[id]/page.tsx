@@ -110,7 +110,7 @@ export default function StaffPage() {
         meta={
           <>
             <span className="text-sm text-muted-foreground">{s.position}</span>
-            <GroupChip group={s.group} />
+            {s.group && <GroupChip group={s.group} />}
           </>
         }
         actions={can(me, "staff.write") && <Absence staffId={s.id} onDone={() => void q.refetch()} />}

@@ -49,16 +49,16 @@ export function DataTable<T>({
   const rest = columns.filter((c) => c !== primary && !c.hideOnMobile);
   return (
     <>
-      <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)] md:block">
+      <div className="hidden overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-card)] md:block">
         <Table>
           {caption && <caption className="sr-only">{caption}</caption>}
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
+            <TableRow className="bg-primary-soft hover:bg-primary-soft">
               {columns.map((c) => (
                 <TableHead
                   key={c.key}
                   className={cn(
-                    "h-10 text-xs font-medium tracking-wide text-muted-foreground uppercase",
+                    "h-11 text-[13px] font-bold text-sky-ink",
                     c.align === "right" && "text-right",
                     c.align === "center" && "text-center",
                     c.className,
@@ -129,7 +129,7 @@ export function DataTable<T>({
           return (
             <li
               key={rowKey(r)}
-              className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]"
+              className="rounded-2xl bg-card p-4 shadow-[var(--shadow-card)]"
             >
               {href ? (
                 <Link href={href(r)} className="block">
@@ -226,7 +226,7 @@ export function FilterSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 rounded-xl border border-input bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+      className="h-11 rounded-xl border-[1.5px] border-input bg-card px-3 text-sm font-medium transition-colors hover:border-primary"
     >
       <option value="">{emptyLabel ?? `${label}: ${t("alle", "all")}`}</option>
       {options.map((o) => (

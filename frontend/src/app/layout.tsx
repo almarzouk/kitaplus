@@ -1,4 +1,4 @@
-import "@fontsource-variable/nunito";
+import "@fontsource-variable/figtree";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { DemoBanner } from "@/components/app/demo-banner";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#3653a3",
+  themeColor: "#9ab6ff",
   width: "device-width",
   initialScale: 1,
 };

@@ -112,7 +112,7 @@ export default function Consents() {
           <ul className="grid gap-4 md:grid-cols-2">
             {list.map((c) => (
               <li key={c.id}>
-                <Link href={`/app/einverstaendnisse/${c.id}`} className="block h-full rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-primary/40">
+                <Link href={`/app/einverstaendnisse/${c.id}`} className="block h-full rounded-2xl bg-card p-5 shadow-[var(--shadow-card)] transition-colors hover:border-primary/40">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-bold">{c.title}</h2>
                     <ToneBadge tone={c.is_open ? "info" : "neutral"}>{c.is_open ? t("Offen", "Open") : t("Abgeschlossen", "Closed")}</ToneBadge>

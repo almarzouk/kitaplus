@@ -9,55 +9,24 @@ import { WeekNav, addDays, mondayOf } from "@/components/app/meal-week";
 import { PageHeader, Panel, ToneBadge } from "@/components/app/page";
 import { EmptyState, QueryView } from "@/components/app/states";
 import { UrlTabs, useTab } from "@/components/app/url-tabs";
+import { bandsOf } from "@/components/dashboard/bands";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DayLegend, DayPicture, gapsOf } from "@/components/world/day-picture";
 import { api } from "@/lib/api";
+import { useFacility } from "@/lib/facility";
 import { fmtDate, fmtWeekday, todayIso } from "@/lib/format";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
+import { closedReason, isDay, openDay } from "@/lib/opening";
 import { useApi } from "@/lib/query";
 import { can, useSession } from "@/lib/session";
+import type { EventItem, RatioCheck, RatioRule, Shift } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-interface Slot {
-  hour: number;
-  children: number;
-  staff: number;
-  required: number;
-  ok: boolean;
-}
-interface Ratio {
-  day: string;
-  alerts: number;
-  groups: {
-    group_id: number;
-    group: string;
-    color: string;
-    children_expected: number;
-    ok: boolean;
-    short_hours: number[];
-    slots: Slot[];
-    absent_staff: { shift_id: number; staff_id: number; name: string; reason: string; starts_at: string; ends_at: string }[];
-  }[];
-  available_substitutes: { id: number; name: string; position: string }[];
-}
-interface Shift {
-  id: number;
-  staff_id: number;
-  staff: string;
-  group_id: number;
-  group: string;
-  color: string;
-  day: string;
-  starts_at: string;
-  ends_at: string;
-  is_substitute: boolean;
-  staff_absent: boolean;
-}
 
 const REASON: Record<string, [string, string]> = { krank: ["krank", "sick"], urlaub: ["Urlaub", "holiday"], fortbildung: ["Fortbildung", "training"] };
 
-function Substitute({ shift, subs, onDone }: { shift: Ratio["groups"][number]["absent_staff"][number]; subs: Ratio["available_substitutes"]; onDone: () => void }) {
+function Substitute({ shift, subs, onDone }: { shift: RatioCheck["groups"][number]["absent_staff"][number]; subs: RatioCheck["available_substitutes"]; onDone: () => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [staffId, setStaffId] = useState("");
@@ -79,7 +48,7 @@ function Substitute({ shift, subs, onDone }: { shift: Ratio["groups"][number]["a
         <DialogHeader>
           <DialogTitle>{t("Vertretung einplanen", "Schedule substitute")}</DialogTitle>
           <DialogDescription>
-            {t("Für", "For")} {shift.name}, {shift.starts_at}–{shift.ends_at}
+            {t("Für", "For")} {shift.name}, {shift.starts_at} {t("bis", "to")} {shift.ends_at}
           </DialogDescription>
         </DialogHeader>
         {subs.length === 0 ? (
@@ -114,69 +83,76 @@ function Substitute({ shift, subs, onDone }: { shift: Ratio["groups"][number]["a
   );
 }
 
-function RatioCheck() {
+function Ratio() {
   const t = useT();
+  const { locale } = useLocale();
   const me = useSession();
-  const [day, setDay] = useState(todayIso());
-  const q = useApi<Ratio>("/ratio-check", { date: day });
+  const { facility } = useFacility();
+  const asked = useSearchParams().get("tag");
+  const events = useApi<EventItem[]>(can(me, "events.read") ? "/events" : null);
+  const next = openDay(todayIso(), 1, events.data, facility?.id);
+  const [picked, setDay] = useState(isDay(asked) ? asked : "");
+  const [hour, setHour] = useState<number | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const day = picked || next;
+  const closed = closedReason(day, events.data, facility?.id);
+  const q = useApi<RatioCheck>("/ratio-check", { date: day });
+  const rules = useApi<RatioRule[]>("/ratio-rules");
+  const shifts = useApi<Shift[]>("/shifts", { from: day, to: day });
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label htmlFor="r-day" className="text-sm font-medium">
+        <label htmlFor="r-day" className="text-sm font-bold">
           {t("Tag", "Day")}
         </label>
-        <Input id="r-day" type="date" value={day} onChange={(e) => setDay(e.target.value)} className="w-44" />
+        <Input
+          id="r-day"
+          type="date"
+          value={day}
+          onChange={(e) => {
+            setDay(e.target.value);
+            setHour(null);
+          }}
+          className="w-44"
+        />
+        {closed && <ToneBadge tone="neutral">{t(`Geschlossen: ${closed.de}`, `Closed: ${closed.en}`)}</ToneBadge>}
         {q.data &&
+          !closed &&
           (q.data.alerts > 0 ? (
             <ToneBadge tone="danger">
-              <AlertTriangle className="size-3.5" aria-hidden /> {q.data.alerts} {t("Gruppen unterbesetzt", "groups understaffed")}
+              <AlertTriangle className="size-3.5" aria-hidden /> {q.data.alerts === 1 ? t("1 Gruppe hat zu wenig Personal", "1 group is short of staff") : t(`${q.data.alerts} Gruppen haben zu wenig Personal`, `${q.data.alerts} groups are short of staff`)}
             </ToneBadge>
           ) : (
             <ToneBadge tone="success">
-              <CheckCircle2 className="size-3.5" aria-hidden /> {t("Personalschlüssel eingehalten", "Ratio met")}
+              <CheckCircle2 className="size-3.5" aria-hidden /> {t("Jede Stunde ist besetzt", "Every hour is covered")}
             </ToneBadge>
           ))}
       </div>
       <QueryView query={q} isEmpty={(r) => r.groups.length === 0} empty={<EmptyState title={t("Keine Gruppen", "No groups")} />}>
-        {(r) => (
-          <div className="grid gap-4 xl:grid-cols-2">
-            {r.groups.map((g) => (
-              <Panel
-                key={g.group_id}
-                title={
-                  <span className="flex items-center gap-2">
-                    <GroupDot color={g.color} /> {g.group}
-                  </span>
-                }
-                description={`${g.children_expected} ${t("Kinder erwartet", "children expected")}`}
-                actions={g.ok ? <ToneBadge tone="success">OK</ToneBadge> : <ToneBadge tone="danger">{t("Unterbesetzt", "Understaffed")}</ToneBadge>}
-              >
-                <ul className="flex items-end gap-1" aria-label={t(`Besetzung je Stunde, ${g.group}`, `Staffing per hour, ${g.group}`)}>
-                  {g.slots.map((s) => (
-                    <li key={s.hour} className="flex flex-1 flex-col items-center gap-1">
-                      <span className="sr-only">
-                        {s.hour}:00: {s.staff} {t("von", "of")} {s.required} {t("Fachkräften", "staff")}, {s.children} {t("Kinder", "children")}
-                      </span>
-                      <div
-                        aria-hidden
-                        className={cn("grid h-10 w-full place-items-center rounded-md text-xs font-bold tabular", s.children === 0 ? "bg-muted text-muted-foreground" : s.ok ? "bg-success-soft text-success" : "bg-destructive text-white")}
-                        title={`${s.hour}:00 · ${s.children} ${t("Kinder", "children")} · ${s.staff}/${s.required} ${t("Fachkräfte", "staff")}`}
-                      >
-                        {s.staff}/{s.required}
-                      </div>
-                      <span aria-hidden className="text-[10px] text-muted-foreground tabular">
-                        {s.hour}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2 text-xs text-muted-foreground">{t("Fachkräfte anwesend / benötigt je Stunde", "Staff present / required per hour")}</p>
-                {g.absent_staff.length > 0 && (
-                  <ul className="mt-4 space-y-2">
-                    {g.absent_staff.map((a) => (
-                      <li key={a.shift_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning-soft px-3 py-2 text-sm">
+        {(r) => {
+          const bands = bandsOf(r, { rules: rules.data ?? [], shifts: shifts.data ?? [], locale });
+          const first = bands.flatMap(gapsOf).sort((a, b) => b.missing - a.missing)[0];
+          const away = r.groups.flatMap((g) => g.absent_staff.map((a) => ({ ...a, group: g.group, color: g.color })));
+          return (
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+              <div className="rounded-[22px] bg-sky p-4 sm:p-6">
+                <DayPicture label={t("Kinder und Fachkräfte je Stunde", "Children and educators per hour")} bands={bands} hour={hour ?? (first ? first.from + 0.5 : 10)} onHour={setHour} picked={open} onPick={(k) => setOpen(open === k ? null : k)} />
+                <div className="mt-4">
+                  <DayLegend />
+                </div>
+              </div>
+              <Panel title={t("Wer an diesem Tag fehlt", "Who is away on this day")} description={t("Tippen Sie im Bild auf eine Gruppe, um alle Schichten zu sehen.", "Tap a group in the picture to see all shifts.")}>
+                {away.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{t("Niemand aus dem Dienstplan ist abwesend.", "Nobody on the rota is away.")}</p>
+                ) : (
+                  <ul className="grid gap-2 md:grid-cols-2">
+                    {away.map((a) => (
+                      <li key={a.shift_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-glow px-4 py-3">
                         <span>
-                          <b>{a.name}</b> {t(...(REASON[a.reason] ?? [a.reason, a.reason]))} · {a.starts_at}–{a.ends_at}
+                          <b>{a.name}</b> <span className="text-glow-ink">{t(...(REASON[a.reason] ?? [a.reason, a.reason]))}</span>
+                          <span className="flex items-center gap-1.5 text-sm">
+                            <GroupDot color={a.color} /> {a.group}, {a.starts_at} {t("bis", "to")} {a.ends_at}
+                          </span>
                         </span>
                         {can(me, "staff.write") && <Substitute shift={a} subs={r.available_substitutes} onDone={() => void q.refetch()} />}
                       </li>
@@ -184,9 +160,9 @@ function RatioCheck() {
                   </ul>
                 )}
               </Panel>
-            ))}
-          </div>
-        )}
+            </div>
+          );
+        }}
       </QueryView>
     </>
   );
@@ -197,7 +173,8 @@ function Week() {
   const sp = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const week = mondayOf(sp.get("woche") ?? todayIso());
+  const asked = sp.get("woche");
+  const week = mondayOf(isDay(asked) ? asked : openDay(todayIso(), 1));
   const q = useApi<Shift[]>("/shifts", { from: week, to: addDays(week, 4) });
   const days = [0, 1, 2, 3, 4].map((i) => addDays(week, i));
   return (
@@ -211,21 +188,21 @@ function Week() {
             {days.map((d) => {
               const list = shifts.filter((s) => s.day === d).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
               return (
-                <section key={d} className="rounded-2xl border bg-card p-3 shadow-[var(--shadow-card)]" aria-labelledby={`sd-${d}`}>
+                <section key={d} className="rounded-2xl bg-card p-3 shadow-[var(--shadow-card)]" aria-labelledby={`sd-${d}`}>
                   <h2 id={`sd-${d}`} className="px-1 font-bold">
                     {fmtWeekday(d)} <span className="font-medium text-muted-foreground">{fmtDate(d).slice(0, 6)}</span>
                   </h2>
                   <ul className="mt-2 space-y-1.5">
                     {list.length === 0 && <li className="px-1 text-sm text-muted-foreground">–</li>}
                     {list.map((s) => (
-                      <li key={s.id} className={cn("rounded-lg border px-2 py-1.5 text-xs", s.staff_absent && "border-dashed bg-muted text-muted-foreground line-through", s.is_substitute && "border-primary bg-primary-soft")}>
-                        <p className="flex items-center gap-1.5 font-semibold">
-                          <GroupDot color={s.color} className="size-2" /> {s.staff}
+                      <li key={s.id} className={cn("rounded-lg bg-muted px-2.5 py-2 text-[13px]", s.staff_absent && "bg-glow", s.is_substitute && "bg-sun")}>
+                        <p className={cn("flex items-center gap-1.5 font-bold", s.staff_absent && "line-through")}>
+                          <GroupDot color={s.color} /> {s.staff}
                         </p>
-                        <p className="text-muted-foreground tabular">
-                          {s.starts_at}–{s.ends_at} · {s.group}
-                          {s.staff_absent && ` · ${t("abwesend", "absent")}`}
-                          {s.is_substitute && ` · ${t("Vertretung", "substitute")}`}
+                        <p className={cn("mt-0.5 tabular", s.staff_absent ? "text-glow-ink" : s.is_substitute ? "text-ink" : "text-muted-foreground")}>
+                          {s.starts_at} {t("bis", "to")} {s.ends_at}, {s.group}
+                          {s.staff_absent && `, ${t("abwesend", "absent")}`}
+                          {s.is_substitute && `, ${t("Vertretung", "substitute")}`}
                         </p>
                       </li>
                     ))}
@@ -249,7 +226,7 @@ function Rota() {
     <>
       <PageHeader title={t("Dienstplan", "Rota")} description={t("Dienste, Abwesenheiten und stündliche Prüfung des Personalschlüssels.", "Shifts, absences and an hourly staffing ratio check.")} />
       {tabs.length > 1 && <UrlTabs tabs={tabs} current={tab} />}
-      {tab === "schluessel" ? <RatioCheck /> : <Week />}
+      {tab === "schluessel" ? <Ratio /> : <Week />}
     </>
   );
 }

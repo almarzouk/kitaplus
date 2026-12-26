@@ -79,6 +79,14 @@ final class AttendanceController extends Controller
         return $this->ok($response, $this->attendance->stats($this->user($request), $this->facilityId($request), $month));
     }
 
+    /** Children per day, group and state; the range defaults to the last eight weeks. */
+    public function daily(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        [$from, $to] = $this->range($request, 56);
+
+        return $this->ok($response, $this->attendance->daily($this->user($request), $this->facilityId($request), $from, $to, $this->queryInt($request, 'group_id')));
+    }
+
     /** @param array<string, string> $args */
     public function childHistory(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
     {
